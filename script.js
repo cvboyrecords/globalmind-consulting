@@ -1,7 +1,6 @@
 // =========================================================================
 // CONFIGURAÇÃO DE INTEGRAÇÃO N8N & CONSULTORES
 // =========================================================================
-// Quando ativares o workflow no n8n (brain.cvboyrecords.com), cola aqui o Production Webhook URL:
 const N8N_WEBHOOK_URL = "https://brain.cvboyrecords.com/webhook/globalmind-lead"; 
 
 const CONSULTANTS = {
@@ -11,7 +10,6 @@ const CONSULTANTS = {
 
 let currentLang = 'pt';
 
-// Dicionário Completo em 5 Idiomas (PT nativo, FR, Kriolu CV, EN, ES)
 const i18n = {
     pt: {
         topBanner: "🌐 Consultoria Internacional 100% Remota & Automatizada • PT · FR · CV · EN · ES",
@@ -25,8 +23,11 @@ const i18n = {
         heroSubtitle: "Uma abordagem holística que une Psicologia, Comunicação Multilingue, Mentoria Científica e Automação com Inteligência Artificial — sem fronteiras geográficas.",
         heroBtnPrimary: "Simular Orçamento & Agendar",
         heroBtnSecondary: "Explorar Soluções",
+        stat1Num: "5 Idiomas",
         metric1: "Atendimento Global",
+        stat2Num: "100% Remoto",
         metric2: "Sigilo & Flexibilidade",
+        stat3Num: "2 Especialistas",
         metric3: "Ciência Humana + Tecnologia",
         servicesKicker: "Arquitetura Multidisciplinar",
         servicesTitle: "Soluções Sob Medida para Pessoas e Empresas",
@@ -35,6 +36,7 @@ const i18n = {
         perPage: "/ página",
         perSessionSpec: "/ sessão especializada",
         from150: "Desde 150 €",
+        perProject: "/ projeto",
         newBadge: "Novo Pilar Tech",
         s1Title: "Psicologia & Desenvolvimento",
         s1Li1: "Apoio comportamental e gestão de ansiedade",
@@ -58,8 +60,11 @@ const i18n = {
         teamLead: "Escolha diretamente o especialista ideal para o seu objetivo.",
         hcRole: "Ciências Humanas, Línguas & Academia",
         hcBio: "Especialista em Psicologia, Comunicação Multilingue e Orientação Académica rigorosa. Atendimento humanizado e confidencial.",
+        hcLoc: "📍 Cabo Verde / Remoto Global",
         fmRole: "Engenharia Digital, Automação & IA",
         fmBio: "Arquiteto de Sistemas Digitais, Websites de Alta Conversão e Automações Inteligentes para negócios e profissionais.",
+        fmLoc: "📍 França / Remoto Global",
+        directWa: "WhatsApp Direto ↗",
         flowKicker: "Engenharia do Processo",
         flowTitle: "Como Funciona o Nosso Fluxo Digital",
         f1Title: "Triagem & Simulação",
@@ -119,8 +124,11 @@ const i18n = {
         heroSubtitle: "Une approche holistique unissant Psychologie, Communication Multilingue, Mentorat Scientifique et Automatisation IA — sans frontières.",
         heroBtnPrimary: "Simuler & Réserver",
         heroBtnSecondary: "Découvrir les Solutions",
+        stat1Num: "5 Langues",
         metric1: "Accompagnement Global",
+        stat2Num: "100% À Distance",
         metric2: "Confidentialité & Souplesse",
+        stat3Num: "2 Experts",
         metric3: "Sciences Humaines + Tech",
         servicesKicker: "Architecture Multidisciplinaire",
         servicesTitle: "Solutions Sur Mesure pour Particuliers et Entreprises",
@@ -129,6 +137,7 @@ const i18n = {
         perPage: "/ page",
         perSessionSpec: "/ séance spécialisée",
         from150: "Dès 150 €",
+        perProject: "/ projet",
         newBadge: "Nouveau Pôle Tech",
         s1Title: "Psychologie & Développement",
         s1Li1: "Soutien comportemental et gestion de l'anxiété",
@@ -152,8 +161,11 @@ const i18n = {
         teamLead: "Sélectionnez directement l'expert adapté à votre objectif.",
         hcRole: "Sciences Humaines, Langues & Académie",
         hcBio: "Spécialiste en Psychologie, Communication Multilingue et Orientation Académique rigoureuse. Accompagnement humain et confidentiel.",
+        hcLoc: "📍 Cap-Vert / À Distance Global",
         fmRole: "Ingénierie Digitale, Automatisation & IA",
         fmBio: "Architecte de Systèmes Digitaux, Sites Web Haute Conversion et Automatisations Intelligentes pour entreprises et indépendants.",
+        fmLoc: "📍 France / À Distance Global",
+        directWa: "WhatsApp Direct ↗",
         flowKicker: "Ingénierie du Processus",
         flowTitle: "Notre Flux Opérationnel Digital",
         f1Title: "Tri & Simulation",
@@ -278,21 +290,21 @@ const i18n = {
         lblName: "Bu Nomi Completu *",
         lblWhatsapp: "Bu WhatsApp (ku indikativu) *",
         lblEmail: "Bu E-mail *",
-        lblMsg: "Deskreve un pocu bu objectivu ou prazu *",
-        gdprText: "N ta concorda cu tratamentu confidencial di nhas dadus konformi",
+        lblMsg: "Descreve un pocu bu objectivu ou prazu *",
+        gdprText: "N ta concorda cu tratamentu confidencial di nhas dadus conformi",
         privacyLink: "Política di Privacidadi (RGPD)",
         termsLink: "Termus di Serviçu",
         btnSubmit: "Regista Pedidu & Abri WhatsApp di Consultor",
         faqKicker: "Dúvidas Frequentis",
         faqTitle: "Perguntas & Respostas",
         q1: "Sessons di Psicolojia i Mentoria ê 100% confidencial?",
-        a1: "Sin, absolutamenti. Nu ta sigui rigorosamenti ética profissional i RGPD. Tudu sessons ta fazedu na sala privadu via Google Meet.",
-        q2: "Modo ki cobransa pa página ta funciona na Linguas i Traduçon?",
+        a1: "Sim, absolutamenti. Nu ta sigui rigorosamenti ética profissional i RGPD. Tudu sessons ta fazedu na sala privadu via Google Meet.",
+        q2: "Modo ki cobrança pa página ta funciona na Linguas i Traduçon?",
         a2: "Preçu di referência ê 20€ pa página padron. Dipôz di manda pedidu, nu ta analiza documentu i confirma prazu exatu.",
         q3: "Ki tipu di sistemas i automaçons nhôz ta disenvolve?",
-        a3: "Nu ta kria websites profisionais, lojas digital, integraçons ku WhatsApp, automaçons ku n8n, Google Sheets/CRM i soluçons ku Inteligénsia Artificial.",
+        a3: "Nu ta kria websites profissionais, lojas digital, integraçons ku WhatsApp, automaçons ku n8n, Google Sheets/CRM i soluçons ku Inteligéncia Artificial.",
         q4: "Ki métodus di pagamentu nhos ta aceta?",
-        a4: "Nu ta aceta transferénsia bancária europeia (SEPA), MB Way, PayPal i pagamentus internacional combinadu na WhatsApp.",
+        a4: "Nu ta aceta transferência bancária europeia (SEPA), MB Way, PayPal i pagamentus internacional combinadu na WhatsApp.",
         footerDesc: "Consultoria Multidisciplinar Online & Engenharia Digital. Atendimentu internacional na PT, FR, CV, EN i ES."
     },
     en: {
@@ -307,8 +319,11 @@ const i18n = {
         heroSubtitle: "A holistic approach uniting Psychology, Multilingual Communication, Scientific Mentorship, and AI Automation — without borders.",
         heroBtnPrimary: "Simulate & Book Now",
         heroBtnSecondary: "Explore Solutions",
+        stat1Num: "5 Languages",
         metric1: "Global Reach",
+        stat2Num: "100% Remote",
         metric2: "Confidential & Flexible",
+        stat3Num: "2 Specialists",
         metric3: "Human Science + Tech",
         servicesKicker: "Multidisciplinary Architecture",
         servicesTitle: "Tailored Solutions for Individuals & Businesses",
@@ -317,6 +332,7 @@ const i18n = {
         perPage: "/ page",
         perSessionSpec: "/ specialized session",
         from150: "From 150 €",
+        perProject: "/ project",
         newBadge: "New Tech Pillar",
         s1Title: "Psychology & Development",
         s1Li1: "Behavioral support and anxiety management",
@@ -340,8 +356,11 @@ const i18n = {
         teamLead: "Choose the ideal specialist directly for your goal.",
         hcRole: "Human Sciences, Languages & Academia",
         hcBio: "Specialist in Psychology, Multilingual Communication, and rigorous Academic Mentorship. Humanized and confidential care.",
+        hcLoc: "📍 Cape Verde / Global Remote",
         fmRole: "Digital Engineering, Automation & AI",
         fmBio: "Architect of Digital Systems, High-Converting Websites, and Smart Automations for businesses and professionals.",
+        fmLoc: "📍 France / Global Remote",
+        directWa: "Direct WhatsApp ↗",
         flowKicker: "Process Engineering",
         flowTitle: "How Our Digital Workflow Operates",
         f1Title: "Triage & Simulation",
@@ -401,8 +420,11 @@ const i18n = {
         heroSubtitle: "Un enfoque holístico que une Psicología, Comunicación Multilingüe, Mentoría Científica y Automatización con IA — sin fronteras.",
         heroBtnPrimary: "Simular Presupuesto y Agendar",
         heroBtnSecondary: "Explorar Soluciones",
+        stat1Num: "5 Idiomas",
         metric1: "Alcance Global",
+        stat2Num: "100% Remoto",
         metric2: "Confidencial y Flexible",
+        stat3Num: "2 Especialistas",
         metric3: "Ciencia Humana + Tecnología",
         servicesKicker: "Arquitectura Multidisciplinar",
         servicesTitle: "Soluciones a Medida para Personas y Empresas",
@@ -411,6 +433,7 @@ const i18n = {
         perPage: "/ página",
         perSessionSpec: "/ sesión especializada",
         from150: "Desde 150 €",
+        perProject: "/ proyecto",
         newBadge: "Nuevo Pilar Tech",
         s1Title: "Psicología y Desarrollo",
         s1Li1: "Apoyo conductual y gestión de ansiedad",
@@ -434,8 +457,11 @@ const i18n = {
         teamLead: "Elija directamente al especialista ideal para su objetivo.",
         hcRole: "Ciencias Humanas, Idiomas y Academia",
         hcBio: "Especialista en Psicología, Comunicación Multilingüe y Orientación Académica rigurosa. Atención humana y confidencial.",
+        hcLoc: "📍 Cabo Verde / Remoto Global",
         fmRole: "Ingeniería Digital, Automatización e IA",
         fmBio: "Arquitecto de Sistemas Digitales, Sitios Web de Alta Conversión y Automatizaciones Inteligentes para empresas y profesionales.",
+        fmLoc: "📍 Francia / Remoto Global",
+        directWa: "WhatsApp Directo ↗",
         flowKicker: "Ingeniería del Proceso",
         flowTitle: "Cómo Funciona Nuestro Flujo Digital",
         f1Title: "Triaje y Simulación",
@@ -497,6 +523,14 @@ function setLanguage(lang, btn) {
     });
 
     calculateEstimate();
+}
+
+function toggleMobileMenu() {
+    document.getElementById('navLinks').classList.toggle('active');
+}
+
+function closeMobileMenu() {
+    document.getElementById('navLinks').classList.remove('active');
 }
 
 function selectServiceFromCard(serviceKey, consultantName) {
@@ -584,7 +618,6 @@ async function handleBookingSubmit(event) {
         mensagem: message
     };
 
-    // 1. Disparo silencioso para o Webhook do n8n (Google Sheets + Gmail)
     if (N8N_WEBHOOK_URL && N8N_WEBHOOK_URL.startsWith('http')) {
         try {
             fetch(N8N_WEBHOOK_URL, {
@@ -597,14 +630,12 @@ async function handleBookingSubmit(event) {
         }
     }
 
-    // 2. Abertura imediata do WhatsApp do Consultor Escolhido
     const targetPhone = CONSULTANTS[consultant] || "2389777678";
     const waMessage = `Olá ${consultant}! Vim através da GlobalMind Consulting:\n• Nome: ${name}\n• Área: ${serviceText}\n• Volume/Modalidade: ${quantityInfo}\n• Estimativa: ${estimatedValue}\n• Resumo: ${message}`;
 
     window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(waMessage)}`, '_blank');
 }
 
-// FAQ Accordion
 function toggleFaq(button) {
     const item = button.parentElement;
     item.classList.toggle('open');
@@ -612,7 +643,6 @@ function toggleFaq(button) {
     icon.textContent = item.classList.contains('open') ? '−' : '+';
 }
 
-// Modais RGPD / Termos
 function openModal(id) {
     document.getElementById(id).style.display = 'flex';
 }

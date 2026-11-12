@@ -19,23 +19,26 @@
                 <div class="brand-monogram">GM</div>
                 <div>
                     <span class="brand-title">GlobalMind</span>
-                    <span class="brand-sub" data-i18n="brandSub">Consulting & Digital Systems</span>
+                    <span class="brand-sub" data-i18n="brandSub">Consultoria & Sistemas Digitais</span>
                 </div>
             </div>
 
-            <nav class="nav-links">
-                <a href="#servicos" data-i18n="navServices">Serviços</a>
-                <a href="#consultores" data-i18n="navTeam">Consultores</a>
-                <a href="#simulador" data-i18n="navSimulator">Simulador & Agendamento</a>
-                <a href="#faq" data-i18n="navFaq">FAQ</a>
+            <nav class="nav-links" id="navLinks">
+                <a href="#servicos" onclick="closeMobileMenu()" data-i18n="navServices">Serviços</a>
+                <a href="#consultores" onclick="closeMobileMenu()" data-i18n="navTeam">Consultores</a>
+                <a href="#simulador" onclick="closeMobileMenu()" data-i18n="navSimulator">Simulador & Agendamento</a>
+                <a href="#faq" onclick="closeMobileMenu()" data-i18n="navFaq">FAQ</a>
             </nav>
 
-            <div class="lang-switcher">
-                <button onclick="setLanguage('pt', this)" class="lang-btn active">🇵🇹 PT</button>
-                <button onclick="setLanguage('fr', this)" class="lang-btn">🇫🇷 FR</button>
-                <button onclick="setLanguage('cv', this)" class="lang-btn">🇨🇻 CV</button>
-                <button onclick="setLanguage('en', this)" class="lang-btn">🇬🇧 EN</button>
-                <button onclick="setLanguage('es', this)" class="lang-btn">🇪🇸 ES</button>
+            <div class="nav-right">
+                <div class="lang-switcher">
+                    <button onclick="setLanguage('pt', this)" class="lang-btn active">🇵🇹 PT</button>
+                    <button onclick="setLanguage('fr', this)" class="lang-btn">🇫🇷 FR</button>
+                    <button onclick="setLanguage('cv', this)" class="lang-btn">🇨🇻 CV</button>
+                    <button onclick="setLanguage('en', this)" class="lang-btn">🇬🇧 EN</button>
+                    <button onclick="setLanguage('es', this)" class="lang-btn">🇪🇸 ES</button>
+                </div>
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Menu">☰</button>
             </div>
         </div>
     </header>
@@ -54,17 +57,17 @@
 
             <div class="metrics-strip">
                 <div class="metric-item">
-                    <strong>5 Idiomas</strong>
+                    <strong data-i18n="stat1Num">5 Idiomas</strong>
                     <span data-i18n="metric1">Atendimento Global</span>
                 </div>
                 <div class="metric-divider"></div>
                 <div class="metric-item">
-                    <strong>100% Remoto</strong>
+                    <strong data-i18n="stat2Num">100% Remoto</strong>
                     <span data-i18n="metric2">Sigilo & Flexibilidade</span>
                 </div>
                 <div class="metric-divider"></div>
                 <div class="metric-item">
-                    <strong>2 Especialistas</strong>
+                    <strong data-i18n="stat3Num">2 Especialistas</strong>
                     <span data-i18n="metric3">Ciência Humana + Tecnologia</span>
                 </div>
             </div>
@@ -119,11 +122,11 @@
                 <button onclick="selectServiceFromCard('academico', 'Dra. Hirondina Conceição')" class="card-btn" data-i18n="cardBtn">Selecionar Serviço →</button>
             </div>
 
-            <!-- Pilar 4 (Novo - Engenharia Digital) -->
+            <!-- Pilar 4 (Engenharia Digital) -->
             <div class="service-card featured-card">
                 <div class="badge-new" data-i18n="newBadge">Novo Pilar Tech</div>
                 <div class="card-icon">⚡</div>
-                <div class="price-tag" data-i18n="from150">Desde 150 € <small>/ projeto</small></div>
+                <div class="price-tag"><span data-i18n="from150">Desde 150 €</span> <small data-i18n="perProject">/ projeto</small></div>
                 <h3 data-i18n="s4Title">Engenharia Digital, IA & Sites</h3>
                 <ul>
                     <li data-i18n="s4Li1">Websites de alta conversão e sistemas digitais</li>
@@ -151,8 +154,8 @@
                     <h3>Dra. Hirondina Conceição</h3>
                     <p data-i18n="hcBio">Especialista em Psicologia, Comunicação Multilingue e Orientação Académica rigorosa. Atendimento humanizado e confidencial.</p>
                     <div class="consultant-meta">
-                        <span>📍 Cabo Verde / Remoto Global</span>
-                        <a href="https://wa.me/2389777678" target="_blank" class="direct-wa">WhatsApp Direto ↗</a>
+                        <span data-i18n="hcLoc">📍 Cabo Verde / Remoto Global</span>
+                        <a href="https://wa.me/2389777678" target="_blank" class="direct-wa" data-i18n="directWa">WhatsApp Direto ↗</a>
                     </div>
                 </div>
             </div>
@@ -164,8 +167,8 @@
                     <h3>Florivindo Monteiro</h3>
                     <p data-i18n="fmBio">Arquiteto de Sistemas Digitais, Websites de Alta Conversão e Automações Inteligentes para negócios e profissionais.</p>
                     <div class="consultant-meta">
-                        <span>📍 França / Remoto Global</span>
-                        <a href="https://wa.me/33751370352" target="_blank" class="direct-wa">WhatsApp Direto ↗</a>
+                        <span data-i18n="fmLoc">📍 França / Remoto Global</span>
+                        <a href="https://wa.me/33751370352" target="_blank" class="direct-wa" data-i18n="directWa">WhatsApp Direto ↗</a>
                     </div>
                 </div>
             </div>
@@ -233,7 +236,7 @@
                     </div>
                 </div>
 
-                <!-- Quantidade Dinâmica (Oculta se for Projeto Digital à medida) -->
+                <!-- Quantidade Dinâmica -->
                 <div class="form-row" id="quantityRow">
                     <div class="form-group">
                         <label for="quantityInput" id="quantityLabel" data-i18n="lblQtySessions">Número de Sessões (50 min):</label>
