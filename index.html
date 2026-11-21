@@ -3,13 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GlobalMind Consulting — Psicologia, Línguas, Academia & Engenharia Digital</title>
+    <title>GlobalMind Consulting — Consultoria, Geopricing, IA & Transcrição PDF/Word</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Barra Superior de Confiança -->
+    <!-- Barra Superior + Seletor Geopricing -->
     <div class="top-bar">
-        <span data-i18n="topBanner">🌐 Consultoria Internacional 100% Remota & Automatizada • PT · FR · CV · EN · ES</span>
+        <div class="top-bar-inner">
+            <span data-i18n="topBanner">🌐 Consultoria Internacional 100% Remota & Automatizada • PT · FR · CV · EN · ES</span>
+            <div class="geo-selector-wrap">
+                <label for="geoRegionSelect" class="geo-label">💱</label>
+                <select id="geoRegionSelect" onchange="setGeoRegion(this.value)" aria-label="Moeda e Mercado">
+                    <option value="cv">🇨🇻 Cabo Verde (CVE)</option>
+                    <option value="eu">🇪🇺 Europa (EUR €)</option>
+                    <option value="intl">🌎 Internacional (USD $)</option>
+                </select>
+            </div>
+        </div>
     </div>
 
     <!-- Navegação Principal -->
@@ -25,6 +35,7 @@
 
             <nav class="nav-links" id="navLinks">
                 <a href="#servicos" onclick="closeMobileMenu()" data-i18n="navServices">Serviços</a>
+                <a href="#transcricao" onclick="closeMobileMenu()" data-i18n="navTranscript">Transcrição PDF/Word</a>
                 <a href="#consultores" onclick="closeMobileMenu()" data-i18n="navTeam">Consultores</a>
                 <a href="#simulador" onclick="closeMobileMenu()" data-i18n="navSimulator">Simulador & Agendamento</a>
                 <a href="#faq" onclick="closeMobileMenu()" data-i18n="navFaq">FAQ</a>
@@ -46,94 +57,238 @@
     <!-- Hero Section Executiva -->
     <section class="hero">
         <div class="hero-inner">
-            <span class="pill-badge" data-i18n="heroBadge">✦ Excelência Humana & Engenharia Digital</span>
-            <h1 data-i18n="heroTitle">Clareza Mental, Rigor Académico e Sistemas Digitais de Alta Performance</h1>
-            <p class="hero-lead" data-i18n="heroSubtitle">Uma abordagem holística que une Psicologia, Comunicação Multilingue, Mentoria Científica e Automação com Inteligência Artificial — sem fronteiras geográficas.</p>
-            
+            <span class="pill-badge" data-i18n="heroBadge">✦ Excelência Humana, Automação & Engenharia Digital</span>
+            <h1 data-i18n="heroTitle">Clareza Estratégica, Rigor Académico e Sistemas Digitais de Alta Performance</h1>
+            <p class="hero-lead" data-i18n="heroSubtitle">Consultoria especializada, apoio escolar e linguístico, integração sócio-profissional, agentes de IA e transcrição paga em PDF e Word — com preços adaptados ao seu mercado.</p>
+
             <div class="hero-actions">
                 <a href="#simulador" class="btn-primary" data-i18n="heroBtnPrimary">Simular Orçamento & Agendar</a>
-                <a href="#servicos" class="btn-secondary" data-i18n="heroBtnSecondary">Explorar Soluções</a>
+                <a href="#transcricao" class="btn-secondary" data-i18n="heroBtnTranscript">Transcrição Áudio (PDF + Word)</a>
             </div>
 
             <div class="metrics-strip">
                 <div class="metric-item">
                     <strong data-i18n="stat1Num">5 Idiomas</strong>
-                    <span data-i18n="metric1">Atendimento Global</span>
+                    <span data-i18n="metric1">PT · FR · CV · EN · ES</span>
                 </div>
                 <div class="metric-divider"></div>
                 <div class="metric-item">
-                    <strong data-i18n="stat2Num">100% Remoto</strong>
-                    <span data-i18n="metric2">Sigilo & Flexibilidade</span>
+                    <strong data-i18n="stat2Num">CVE · EUR · USD</strong>
+                    <span data-i18n="metric2">Geopricing Inteligente</span>
                 </div>
                 <div class="metric-divider"></div>
                 <div class="metric-item">
-                    <strong data-i18n="stat3Num">2 Especialistas</strong>
-                    <span data-i18n="metric3">Ciência Humana + Tecnologia</span>
+                    <strong data-i18n="stat3Num">PDF + Word</strong>
+                    <span data-i18n="metric3">Transcrição + Revisão Humana</span>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- 4 Pilares de Especialização -->
+    <!-- Pilares de Especialização -->
     <section class="services" id="servicos">
         <div class="section-header">
-            <span class="kicker" data-i18n="servicesKicker">Arquitetura Multidisciplinar</span>
-            <h2 data-i18n="servicesTitle">Soluções Sob Medida para Pessoas e Empresas</h2>
-            <p data-i18n="servicesLead">Transparência total de honorários e acompanhamento personalizado em cada etapa.</p>
+            <span class="kicker" data-i18n="servicesKicker">Arquitetura de Serviços</span>
+            <h2 data-i18n="servicesTitle">Soluções Com Margem e Rigor Para Cada Mercado</h2>
+            <p data-i18n="servicesLead">Preços ajustados automaticamente à região selecionada para garantir qualidade e rentabilidade sustentável.</p>
         </div>
 
         <div class="services-grid">
-            <!-- Pilar 1 -->
+            <!-- 1. Psicologia (Clínica e da Saúde / Escolar e Educacional) -->
             <div class="service-card">
                 <div class="card-icon">🧠</div>
-                <div class="price-tag">40 € <small data-i18n="perSession">/ sessão 50 min</small></div>
-                <h3 data-i18n="s1Title">Psicologia & Desenvolvimento</h3>
+                <div class="price-tag"><span id="cardPricePsico">80 €</span> <small data-i18n="perSession">/ sessão 50 min</small></div>
+                <h3 data-i18n="sPsicoTitle">Psicologia Clínica, Saúde, Escolar & Educacional</h3>
                 <ul>
-                    <li data-i18n="s1Li1">Apoio comportamental e gestão de ansiedade</li>
-                    <li data-i18n="s1Li2">Orientação e transição de carreira</li>
-                    <li data-i18n="s1Li3">Resolução de bloqueios pessoais e foco</li>
+                    <li data-i18n="sPsicoLi1">Psicologia clínica e da saúde</li>
+                    <li data-i18n="sPsicoLi2">Psicologia escolar e educacional</li>
+                    <li data-i18n="sPsicoLi3">Apoio emocional, foco e regulação</li>
                 </ul>
-                <button onclick="selectServiceFromCard('psicologia', 'Dra. Hirondina Conceição')" class="card-btn" data-i18n="cardBtn">Selecionar Serviço →</button>
+                <button onclick="selectServiceFromCard('psicologia', 'Doutora Hirondina da Conceição Pinto Évora')" class="card-btn" data-i18n="cardBtn">Selecionar Serviço →</button>
             </div>
 
-            <!-- Pilar 2 -->
-            <div class="service-card">
-                <div class="card-icon">🌍</div>
-                <div class="price-tag">20 € <small data-i18n="perPage">/ página</small></div>
-                <h3 data-i18n="s2Title">Línguas & Comunicação</h3>
-                <ul>
-                    <li data-i18n="s2Li1">Redação e revisão profissional em 5 idiomas</li>
-                    <li data-i18n="s2Li2">Tradução técnica e preparação de entrevistas</li>
-                    <li data-i18n="s2Li3">Comunicação intercultural internacional</li>
-                </ul>
-                <button onclick="selectServiceFromCard('linguas', 'Dra. Hirondina Conceição')" class="card-btn" data-i18n="cardBtn">Selecionar Serviço →</button>
-            </div>
-
-            <!-- Pilar 3 -->
+            <!-- 2. Mentoria Académica / Teses -->
             <div class="service-card">
                 <div class="card-icon">🎓</div>
-                <div class="price-tag">45 € <small data-i18n="perSessionSpec">/ sessão especializada</small></div>
-                <h3 data-i18n="s3Title">Desenvolvimento Académico</h3>
+                <div class="price-tag"><span id="cardPriceAcad">65 €</span> <small data-i18n="perSession">/ sessão 50 min</small></div>
+                <h3 data-i18n="sAcadTitle">Mentoria Académica & Teses</h3>
                 <ul>
-                    <li data-i18n="s3Li1">Acompanhamento metodológico rigoroso</li>
-                    <li data-i18n="s3Li2">Orientação para teses, TFCs e artigos</li>
-                    <li data-i18n="s3Li3">Estratégias de organização e produtividade</li>
+                    <li data-i18n="sAcadLi1">Orientação metodológica de teses e TFCs</li>
+                    <li data-i18n="sAcadLi2">Estruturação científica e defesa académica</li>
+                    <li data-i18n="sAcadLi3">Acompanhamento com rigor académico</li>
                 </ul>
-                <button onclick="selectServiceFromCard('academico', 'Dra. Hirondina Conceição')" class="card-btn" data-i18n="cardBtn">Selecionar Serviço →</button>
+                <button onclick="selectServiceFromCard('academico', 'Doutora Hirondina da Conceição Pinto Évora')" class="card-btn" data-i18n="cardBtn">Selecionar Serviço →</button>
             </div>
 
-            <!-- Pilar 4 (Engenharia Digital) -->
-            <div class="service-card featured-card">
-                <div class="badge-new" data-i18n="newBadge">Novo Pilar Tech</div>
-                <div class="card-icon">⚡</div>
-                <div class="price-tag"><span data-i18n="from150">Desde 150 €</span> <small data-i18n="perProject">/ projeto</small></div>
-                <h3 data-i18n="s4Title">Engenharia Digital, IA & Sites</h3>
+            <!-- 3. Apoio Escolar / Explicações -->
+            <div class="service-card">
+                <div class="card-icon">📚</div>
+                <div class="price-tag"><span id="cardPriceEscolar">38 €</span> <small data-i18n="perSession">/ sessão 50 min</small></div>
+                <h3 data-i18n="sEscolarTitle">Apoio Escolar & Explicações</h3>
                 <ul>
-                    <li data-i18n="s4Li1">Websites de alta conversão e sistemas digitais</li>
-                    <li data-i18n="s4Li2">Automação de fluxos (n8n, WhatsApp, CRM)</li>
-                    <li data-i18n="s4Li3">Diagnóstico digital e integração com IA</li>
+                    <li data-i18n="sEscolarLi1">Acompanhamento escolar contínuo e reforço</li>
+                    <li data-i18n="sEscolarLi2">Métodos de estudo e organização de tarefas</li>
+                    <li data-i18n="sEscolarLi3">Preparação para avaliações e exames</li>
+                </ul>
+                <button onclick="selectServiceFromCard('apoio_escolar', 'Florivindo Monteiro')" class="card-btn" data-i18n="cardBtn">Selecionar Serviço →</button>
+            </div>
+
+            <!-- 4. Línguas / Tradução / Revisão Humana -->
+            <div class="service-card">
+                <div class="card-icon">🌍</div>
+                <div class="price-tag"><span id="cardPriceLinguas">28 €</span> <small data-i18n="perPage">/ pág. (~250 pal.)</small></div>
+                <h3 data-i18n="sLinguasTitle">Línguas, Tradução & Revisão Humana</h3>
+                <ul>
+                    <li data-i18n="sLinguasLi1">Tradução e redação multilingue (PT, FR, CV, EN, ES)</li>
+                    <li data-i18n="sLinguasLi2">Revisão humana rigorosa de textos e documentos</li>
+                    <li data-i18n="sLinguasLi3">Mínimo de 2 páginas ou +35% em textos técnicos</li>
+                </ul>
+                <button onclick="selectServiceFromCard('linguas', 'Florivindo Monteiro')" class="card-btn" data-i18n="cardBtn">Selecionar Serviço →</button>
+            </div>
+
+            <!-- 5. Integração Sócio-Profissional -->
+            <div class="service-card">
+                <div class="card-icon">🤝</div>
+                <div class="price-tag"><span id="cardPriceIntegracao">55 €</span> <small data-i18n="perSession">/ sessão / dossiê</small></div>
+                <h3 data-i18n="sIntegracaoTitle">Integração Sócio-Profissional</h3>
+                <ul>
+                    <li data-i18n="sIntegracaoLi1">Adaptação profissional, CV e entrevistas</li>
+                    <li data-i18n="sIntegracaoLi2">Inserção laboral e mobilidade internacional</li>
+                    <li data-i18n="sIntegracaoLi3">Plano prático de posicionamento no mercado</li>
+                </ul>
+                <button onclick="selectServiceFromCard('integracao', 'Florivindo Monteiro')" class="card-btn" data-i18n="cardBtn">Selecionar Serviço →</button>
+            </div>
+
+            <!-- 6. Engenharia Digital, IA, Web & Agentes -->
+            <div class="service-card featured-card">
+                <div class="badge-new" data-i18n="techBadge">Alta Performance</div>
+                <div class="card-icon">⚡</div>
+                <div class="price-tag"><span id="cardPriceDigital">Desde 950 €</span> <small data-i18n="perProject">/ projeto</small></div>
+                <h3 data-i18n="sDigitalTitle">Engenharia Digital, Web, Automação & Agentes IA</h3>
+                <ul>
+                    <li data-i18n="sDigitalLi1">Websites de alta conversão e arquitetura digital</li>
+                    <li data-i18n="sDigitalLi2">Automação n8n, WhatsApp, CRM e APIs</li>
+                    <li data-i18n="sDigitalLi3">Agentes de IA inteligentes (setup + manutenção)</li>
                 </ul>
                 <button onclick="selectServiceFromCard('digital', 'Florivindo Monteiro')" class="card-btn" data-i18n="cardBtn">Selecionar Serviço →</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Secção Especial: Transcrição de Áudio -> PDF + Word (Com Efeito "Uau!" + Pagamento Obrigatório) -->
+    <section class="transcript-section" id="transcricao">
+        <div class="transcript-box">
+            <div class="sim-header">
+                <span class="pill-badge" data-i18n="trBadge">🎧 Áudio Para PDF & Word (.DOCX) • Pagamento Antes do Download</span>
+                <h2 data-i18n="trTitle">Transcrição Profissional Com Entrega em PDF e Word</h2>
+                <p data-i18n="trLead">Teste primeiro a demonstração real sem gastar tokens de IA. O download dos ficheiros finais em PDF e Word só é libertado após confirmação do pagamento.</p>
+            </div>
+
+            <!-- Demonstração Interativa "Uau!" (Custo Zero de Tokens) -->
+            <div class="demo-showcase">
+                <div class="demo-top">
+                    <div>
+                        <span class="kicker" data-i18n="demoKicker">Demonstração Real Pronta ("Efeito Uau!")</span>
+                        <h3 data-i18n="demoTitle">Amostra: Entrevista Académica & Reunião Executiva (00:45)</h3>
+                        <p class="demo-sub" data-i18n="demoSub">Veja como o sistema estrutura o texto com tópicos, formatação limpa para PDF e documento editável em Word.</p>
+                    </div>
+                    <div class="demo-actions">
+                        <button type="button" class="demo-btn" onclick="previewSample('pdf')" data-i18n="btnPreviewPdf">📄 Pré-ver PDF</button>
+                        <button type="button" class="demo-btn" onclick="previewSample('docx')" data-i18n="btnPreviewDocx">📝 Pré-ver Word (.docx)</button>
+                    </div>
+                </div>
+                <div class="sample-preview-panel" id="samplePreviewBox">
+                    <div class="sample-doc-header">
+                        <strong id="sampleDocTitle">GLOBALMIND TRANSCRIBER — AMOSTRA PRÉVIA (PDF)</strong>
+                        <span>Ref: SAMPLE-GM-01 • 100% Demonstração</span>
+                    </div>
+                    <p><strong>Resumo Executivo:</strong> Definição de marcos do projeto, validação da estrutura multilingue e critérios de revisão rigorosa.</p>
+                    <p><strong>Transcrição Estruturada:</strong> "[00:00] A nossa prioridade é entregar um texto limpo, estruturado por tópicos e pronto a trabalhar tanto em PDF como em Word editável, com opção de revisão humana especializada quando o conteúdo exige máxima precisão."</p>
+                </div>
+            </div>
+
+            <!-- Configurador de Pacote de Transcrição + Checkout Bloqueado Até Pagamento -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="transcriptPackage" data-i18n="lblTrPack">Escolha o Pacote de Minutos *</label>
+                    <select id="transcriptPackage" onchange="updateTranscriptQuote()">
+                        <option value="p15" id="trOpt15">Express (até 15 min) — 8 €</option>
+                        <option value="p60" id="trOpt60" selected>Académico / Reunião (até 60 min) — 24 €</option>
+                        <option value="p180" id="trOpt180">Pack Investigação (até 180 min) — 58 €</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="humanReviewOption" data-i18n="lblHumanReview">Revisão Humana Especializada (Extra)</label>
+                    <select id="humanReviewOption" onchange="updateTranscriptQuote()">
+                        <option value="none" id="revOptNone">Sem revisão humana (Apenas formatação PDF + Word)</option>
+                        <option value="rev15" id="revOpt15">+ Revisão Humana (bloco 15 min) — +16 €</option>
+                        <option value="rev30" id="revOpt30">+ Revisão Humana (bloco 30 min) — +32 €</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="audioQualityOption" data-i18n="lblAudioQual">Condição do Áudio</label>
+                    <select id="audioQualityOption" onchange="updateTranscriptQuote()">
+                        <option value="normal" data-i18n="qualNormal">Áudio nítido / voz clara (Tarifa padrão)</option>
+                        <option value="noisy" data-i18n="qualNoisy">Ruído de fundo / vários interlocutores (+30%)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="lblTrTotal">Total do Pacote de Transcrição:</label>
+                    <div class="estimate-display" id="transcriptTotalBox">24 €</div>
+                </div>
+            </div>
+
+            <!-- Meios de Pagamento (Stripe + Banco Interatlântico) -->
+            <div class="payment-info-box">
+                <h4 data-i18n="payTitle">1. Efetue o Pagamento Antes de Liberar o Download (PDF + Word)</h4>
+                <p data-i18n="payDesc">Para evitar abuso de processamento e garantir prioridade de entrega, os ficheiros em PDF e Word só são libertados após pagamento.</p>
+                <div class="payment-methods-grid">
+                    <div class="pay-card">
+                        <strong>💳 Cartão / Apple Pay / Link (Stripe)</strong>
+                        <p>Checkout internacional rápido (Pacote Base 60 min: 24,00 €).</p>
+                        <a href="https://buy.stripe.com/9B65kD7cHd8ycDH5V11Jm0j" target="_blank" rel="noopener noreferrer" class="stripe-pay-btn">Pagar Agora via Stripe ↗</a>
+                    </div>
+                    <div class="pay-card">
+                        <strong>🏦 Transferência / NIB (Banco Interatlântico)</strong>
+                        <p>Entidade: <strong>Hirondina Conceição Pinto Évora</strong></p>
+                        <p>NIB: <strong>000500000426906810197</strong> (Ag. Mindelo)</p>
+                        <p>Conta CVE: IBAN <strong>CV640005000000624709210197</strong> • SWIFT: <strong>CGDICVCP</strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Validação de Pagamento + Área de Download Bloqueada Até Confirmar -->
+            <div class="download-gate-box">
+                <div class="privacy-check">
+                    <input type="checkbox" id="paymentConfirmedCheck" onchange="toggleDownloadUnlock()">
+                    <label for="paymentConfirmedCheck" data-i18n="confirmPayLabel">
+                        Confirmo que realizei o pagamento pelo link Stripe ou transferência bancária e anexo/envio o comprovativo para libertar os ficheiros PDF e Word.
+                    </label>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="paymentRefInput" data-i18n="lblPayRef">Referência / Comprovativo de Pagamento *</label>
+                        <input type="text" id="paymentRefInput" placeholder="Ex: ID Stripe / Talão transferência / Nº comprovativo" oninput="toggleDownloadUnlock()">
+                    </div>
+                    <div class="form-group">
+                        <label for="audioFileInput" data-i18n="lblAudioFile">Ficheiro de Áudio (MP3, WAV, M4A, OGG)</label>
+                        <input type="file" id="audioFileInput" accept="audio/*">
+                    </div>
+                </div>
+
+                <div class="locked-downloads" id="downloadGatePanel">
+                    <span class="lock-status" id="lockStatusBadge" data-i18n="lockedMsg">🔒 Download bloqueado: preencha a referência de pagamento e marque a confirmação acima.</span>
+                    <div class="download-buttons-row">
+                        <button type="button" id="btnDownloadPdf" class="dl-btn" disabled onclick="triggerDeliverableDownload('pdf')">⬇️ Descarregar Transcrição (.PDF)</button>
+                        <button type="button" id="btnDownloadDocx" class="dl-btn" disabled onclick="triggerDeliverableDownload('docx')">⬇️ Descarregar Editável (.DOCX / Word)</button>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -143,65 +298,34 @@
         <div class="section-header">
             <span class="kicker" data-i18n="teamKicker">Liderança & Especialização</span>
             <h2 data-i18n="teamTitle">A Dupla Multidisciplinar</h2>
-            <p data-i18n="teamLead">Escolha diretamente o especialista ideal para o seu objetivo.</p>
+            <p data-i18n="teamLead">Roteamento inteligente por área de especialidade para resposta rápida e rigorosa.</p>
         </div>
 
         <div class="team-grid">
             <div class="consultant-card">
-                <div class="consultant-avatar">HC</div>
+                <div class="consultant-avatar">FM</div>
                 <div class="consultant-info">
-                    <span class="role-tag" data-i18n="hcRole">Ciências Humanas, Línguas & Academia</span>
-                    <h3>Dra. Hirondina Conceição</h3>
-                    <p data-i18n="hcBio">Especialista em Psicologia, Comunicação Multilingue e Orientação Académica rigorosa. Atendimento humanizado e confidencial.</p>
+                    <span class="role-tag" data-i18n="fmRole">Engenharia Digital, IA, Apoio Escolar, Línguas & Integração</span>
+                    <h3>Florivindo Monteiro</h3>
+                    <p data-i18n="fmBio">Especialista em Engenharia Digital, Web, Automação & Agentes de IA, Apoio Escolar, Línguas, Revisão Humana e Integração Sócio-Profissional. E-mail: cvboypro@gmail.com.</p>
+                    <div class="consultant-meta">
+                        <span data-i18n="fmLoc">📍 França / Cabo Verde / Remoto Global</span>
+                        <a href="https://wa.me/33751370352" target="_blank" class="direct-wa" data-i18n="directWa">WhatsApp Direto ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="consultant-card">
+                <div class="consultant-avatar gold-avatar">HÉ</div>
+                <div class="consultant-info">
+                    <span class="role-tag" data-i18n="hcRole">Mentoria Académica, Psicologia, Línguas, Integração & IA</span>
+                    <h3>Doutora Hirondina da Conceição Pinto Évora</h3>
+                    <p data-i18n="hcBio">Especialista em Mentoria Académica / Teses, Psicologia Clínica e da Saúde, Psicologia Escolar e Educacional, Línguas, Integração Sócio-Profissional, Engenharia Digital, Automação, Agentes de IA e Revisão Humana. E-mail: pintoc98@gmail.com.</p>
                     <div class="consultant-meta">
                         <span data-i18n="hcLoc">📍 Cabo Verde / Remoto Global</span>
                         <a href="https://wa.me/2389777678" target="_blank" class="direct-wa" data-i18n="directWa">WhatsApp Direto ↗</a>
                     </div>
                 </div>
-            </div>
-
-            <div class="consultant-card">
-                <div class="consultant-avatar gold-avatar">FM</div>
-                <div class="consultant-info">
-                    <span class="role-tag" data-i18n="fmRole">Engenharia Digital, Automação & IA</span>
-                    <h3>Florivindo Monteiro</h3>
-                    <p data-i18n="fmBio">Arquiteto de Sistemas Digitais, Websites de Alta Conversão e Automações Inteligentes para negócios e profissionais.</p>
-                    <div class="consultant-meta">
-                        <span data-i18n="fmLoc">📍 França / Remoto Global</span>
-                        <a href="https://wa.me/33751370352" target="_blank" class="direct-wa" data-i18n="directWa">WhatsApp Direto ↗</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Fluxo Operacional Digital -->
-    <section class="workflow-section">
-        <div class="section-header">
-            <span class="kicker" data-i18n="flowKicker">Engenharia do Processo</span>
-            <h2 data-i18n="flowTitle">Como Funciona o Nosso Fluxo Digital</h2>
-        </div>
-
-        <div class="flow-grid">
-            <div class="flow-step">
-                <span class="step-idx">01</span>
-                <h4 data-i18n="f1Title">Triagem & Simulação</h4>
-                <p data-i18n="f1Desc">Selecione a área, o volume de páginas/sessões e o consultor pretendido abaixo.</p>
-            </div>
-            <div class="flow-step">
-                <span class="step-idx">02</span>
-                <h4 data-i18n="f2Title">Registo Automatizado</h4>
-                <p data-i18n="f2Desc">O nosso sistema regista o seu dossiê de forma segura e notifica a equipa de imediato.</p>
-            </div>
-            <div class="flow-step">
-                <span class="step-idx">03</span>
-                <h4 data-i18n="f3Title">Contacto WhatsApp</h4>
-                <p data-i18n="f3Desc">É redirecionado diretamente para o WhatsApp do consultor escolhido com o resumo pronto.</p>
-            </div>
-            <div class="flow-step">
-                <span class="step-idx">04</span>
-                <h4 data-i18n="f4Title">Sessão Google Meet</h4>
-                <p data-i18n="f4Desc">Atendimento remoto de alta qualidade com link exclusivo e acompanhamento contínuo.</p>
             </div>
         </div>
     </section>
@@ -210,9 +334,9 @@
     <section class="simulator-section" id="simulador">
         <div class="sim-container">
             <div class="sim-header">
-                <span class="pill-badge" data-i18n="simBadge">⚡ Triagem & Orçamento Instantâneo</span>
-                <h2 data-i18n="simTitle">Configure a Sua Consultoria</h2>
-                <p data-i18n="simLead">Preencha os dados abaixo. O seu pedido é registado automaticamente e abre o WhatsApp do consultor selecionado.</p>
+                <span class="pill-badge" data-i18n="simBadge">⚡ Triagem Automatizada + Webhook n8n</span>
+                <h2 data-i18n="simTitle">Configure a Sua Consultoria ou Projeto</h2>
+                <p data-i18n="simLead">O seu pedido é enviado ao webhook, registado no Google Sheets, confirmado por e-mail e encaminhado ao consultor certo no WhatsApp.</p>
             </div>
 
             <form id="globalmindForm" onsubmit="handleBookingSubmit(event)">
@@ -220,18 +344,20 @@
                     <div class="form-group">
                         <label for="serviceType" data-i18n="lblService">Área / Serviço Pretendido *</label>
                         <select id="serviceType" onchange="calculateEstimate()" required>
-                            <option value="psicologia" data-i18n="optPsico">Psicologia & Apoio Individual (40€ / sessão)</option>
-                            <option value="linguas" data-i18n="optLinguas">Línguas, Redação & Tradução (20€ / página)</option>
-                            <option value="academico" data-i18n="optAcad">Mentoria & Monografias / TFC (45€ / sessão)</option>
-                            <option value="digital" data-i18n="optDigital">Engenharia Digital, Automação & Websites (Desde 150€)</option>
+                            <option value="psicologia" id="optPsicoEl">Psicologia Clínica, Saúde, Escolar & Educacional (80 € / sessão)</option>
+                            <option value="academico" id="optAcadEl">Mentoria Académica & Teses (65 € / sessão)</option>
+                            <option value="apoio_escolar" id="optEscolarEl">Apoio Escolar & Explicações (38 € / sessão)</option>
+                            <option value="linguas" id="optLinguasEl">Línguas, Tradução & Revisão Humana (28 € / página)</option>
+                            <option value="integracao" id="optIntegracaoEl">Integração Sócio-Profissional (55 € / sessão)</option>
+                            <option value="digital" id="optDigitalEl">Engenharia Digital, Web, Automação & Agentes IA (Desde 950 €)</option>
                         </select>
                     </div>
 
                     <div class="form-group">
                         <label for="consultantSelect" data-i18n="lblConsultant">Consultor Pretendido *</label>
                         <select id="consultantSelect" required>
-                            <option value="Dra. Hirondina Conceição">Dra. Hirondina Conceição (Psicologia / Línguas / Academia)</option>
-                            <option value="Florivindo Monteiro">Florivindo Monteiro (Engenharia Digital / Automação / Academia)</option>
+                            <option value="Florivindo Monteiro">Florivindo Monteiro (Apoio Escolar / Línguas / Integração / Web / Automação & Agentes IA)</option>
+                            <option value="Doutora Hirondina da Conceição Pinto Évora">Doutora Hirondina da Conceição Pinto Évora (Mentoria / Psicologia / Línguas / Integração / Digital & Agentes IA)</option>
                         </select>
                     </div>
                 </div>
@@ -244,22 +370,22 @@
                     </div>
                     <div class="form-group">
                         <label data-i18n="lblEstimate">Investimento Estimado:</label>
-                        <div class="estimate-display" id="estimateBox">40 €</div>
+                        <div class="estimate-display" id="estimateBox">80 €</div>
                     </div>
                 </div>
 
-                <!-- Caixa Especial para Engenharia Digital -->
+                <!-- Caixa Especial para Engenharia Digital, Automação & Agentes IA -->
                 <div class="digital-tier-box" id="digitalTierBox" style="display: none;">
                     <div class="form-group">
-                        <label for="digitalScope" data-i18n="lblDigitalScope">Modalidade do Projeto Digital:</label>
+                        <label for="digitalScope" data-i18n="lblDigitalScope">Modalidade do Projeto Digital / IA:</label>
                         <select id="digitalScope" onchange="calculateEstimate()">
-                            <option value="diagnostico" data-i18n="optDiag">Diagnóstico Digital Gratuito (15 min)</option>
-                            <option value="landing" data-i18n="optLanding">Landing Page / Website Profissional (Desde 150€)</option>
-                            <option value="automacao" data-i18n="optAuto">Automação n8n / WhatsApp / CRM (Desde 200€)</option>
-                            <option value="completo" data-i18n="optFull">Ecossistema Completo Web + IA (Sob Consulta)</option>
+                            <option value="web" id="optWebEl">Engenharia Digital / Web / Sites (Desde 950 €)</option>
+                            <option value="automacao" id="optAutoEl">Automação n8n / WhatsApp / CRM (Desde 1.200 €)</option>
+                            <option value="agentes_ia" id="optAgentEl">Agentes de IA & Fluxos Inteligentes (Desde 1.200 € + Manutenção)</option>
+                            <option value="completo" id="optFullEl">Ecossistema Completo Web + Agentes IA (Sob Consulta)</option>
                         </select>
                     </div>
-                    <div class="estimate-display" id="digitalEstimateBox">Diagnóstico Gratuito</div>
+                    <div class="estimate-display" id="digitalEstimateBox">Desde 950 €</div>
                 </div>
 
                 <div class="form-row">
@@ -269,7 +395,7 @@
                     </div>
                     <div class="form-group">
                         <label for="clientWhatsapp" data-i18n="lblWhatsapp">O Seu WhatsApp (com indicativo) *</label>
-                        <input type="tel" id="clientWhatsapp" required placeholder="Ex: +33 6 12 34 56 78">
+                        <input type="tel" id="clientWhatsapp" required placeholder="Ex: +238 991 23 45">
                     </div>
                 </div>
 
@@ -280,7 +406,7 @@
 
                 <div class="form-group">
                     <label for="clientMessage" data-i18n="lblMsg">Descreva brevemente o seu objetivo ou prazo *</label>
-                    <textarea id="clientMessage" rows="3" required placeholder="Ex: Gostaria de agendar uma sessão de orientação para a minha tese de mestrado..."></textarea>
+                    <textarea id="clientMessage" rows="3" required placeholder="Ex: Preciso de apoio académico / tradução / automação com agentes de IA..."></textarea>
                 </div>
 
                 <div class="privacy-check">
@@ -292,7 +418,7 @@
                 </div>
 
                 <button type="submit" class="submit-btn" id="submitBtn">
-                    <span>💬</span> <span data-i18n="btnSubmit">Registar Pedido & Abrir WhatsApp do Consultor</span>
+                    <span>💬</span> <span id="submitBtnText" data-i18n="btnSubmit">Registar Pedido & Abrir WhatsApp do Consultor</span>
                 </button>
             </form>
         </div>
@@ -308,31 +434,31 @@
         <div class="faq-list">
             <div class="faq-item">
                 <button class="faq-question" onclick="toggleFaq(this)">
-                    <span data-i18n="q1">As sessões de Psicologia e Mentoria são 100% confidenciais?</span>
+                    <span data-i18n="q1">Como funciona o Geopricing (CVE / EUR / USD)?</span>
                     <span class="faq-icon">+</span>
                 </button>
                 <div class="faq-answer">
-                    <p data-i18n="a1">Sim, absolutamente. Seguimos rigorosamente os códigos de ética profissional e o Regulamento Geral sobre a Proteção de Dados (RGPD). Todas as sessões ocorrem em salas privadas encriptadas via Google Meet.</p>
+                    <p data-i18n="a1">A plataforma deteta automaticamente a região do utilizador (Cabo Verde em CVE, Europa em EUR ou Internacional em USD) e permite alterar manualmente a moeda no topo a qualquer momento, mantendo margens justas para os consultores.</p>
                 </div>
             </div>
 
             <div class="faq-item">
                 <button class="faq-question" onclick="toggleFaq(this)">
-                    <span data-i18n="q2">Como funciona a cobrança por página em Línguas e Tradução?</span>
+                    <span data-i18n="q2">Como funciona a transcrição de áudio em PDF e Word com pagamento prévio?</span>
                     <span class="faq-icon">+</span>
                 </button>
                 <div class="faq-answer">
-                    <p data-i18n="a2">O valor de referência é de 20€ por página padrão (aprox. 250-300 palavras). Após enviar o seu pedido no simulador, analisamos o documento e confirmamos o prazo exato de entrega.</p>
+                    <p data-i18n="a2">Pode testar a demonstração prévia sem custo de tokens, escolher o pacote de minutos (e opcionalmente adicionar revisão humana), efetuar o pagamento via Stripe ou transferência bancária e só então descarregar os ficheiros em PDF e Word (.docx).</p>
                 </div>
             </div>
 
             <div class="faq-item">
                 <button class="faq-question" onclick="toggleFaq(this)">
-                    <span data-i18n="q3">Que tipos de sistemas e automações desenvolvem no pilar Digital?</span>
+                    <span data-i18n="q3">Quem atende cada especialidade na GlobalMind Consulting?</span>
                     <span class="faq-icon">+</span>
                 </button>
                 <div class="faq-answer">
-                    <p data-i18n="a3">Desenvolvemos websites profissionais de alta conversão, lojas digitais, integrações com WhatsApp, automações de processos com n8n, Google Sheets/CRM e assistentes com Inteligência Artificial para empresas e profissionais liberais.</p>
+                    <p data-i18n="a3">Florivindo Monteiro apoia em Apoio Escolar, Línguas, Integração Sócio-Profissional, Engenharia Digital / IA / Web e Automação & Agentes de IA. A Doutora Hirondina da Conceição Pinto Évora apoia em Mentoria Académica / Teses, Psicologia (Clínica e da Saúde / Escolar e Educacional), Línguas, Integração Sócio-Profissional, Engenharia Digital / Automação, Agentes de IA e Revisão Humana.</p>
                 </div>
             </div>
 
@@ -342,7 +468,7 @@
                     <span class="faq-icon">+</span>
                 </button>
                 <div class="faq-answer">
-                    <p data-i18n="a4">Aceitamos transferência bancária europeia (SEPA), MB Way, PayPal e pagamentos internacionais acordados diretamente na confirmação da sessão pelo WhatsApp.</p>
+                    <p data-i18n="a4">Aceitamos pagamento online via link Stripe (cartões, Apple Pay, Link e métodos suportados), transferência/depósito bancário em Cabo Verde (Banco Interatlântico) e acordos diretos durante o atendimento.</p>
                 </div>
             </div>
         </div>
@@ -353,12 +479,12 @@
         <div class="footer-container">
             <div class="footer-brand">
                 <strong>GlobalMind Consulting</strong>
-                <p data-i18n="footerDesc">Consultoria Multidisciplinar Online & Engenharia Digital. Atendimento internacional em PT, FR, CV, EN e ES.</p>
+                <p data-i18n="footerDesc">Consultoria Multidisciplinar, Engenharia Digital, Agentes de IA & Transcrição PDF/Word. Contactos: cvboypro@gmail.com e pintoc98@gmail.com.</p>
             </div>
             <div class="footer-links">
                 <a href="javascript:void(0)" onclick="openModal('privacyModal')" data-i18n="privacyLink">Política de Privacidade (RGPD)</a>
                 <a href="javascript:void(0)" onclick="openModal('termsModal')" data-i18n="termsLink">Termos de Serviço</a>
-                <a href="mailto:info@cvboyrecords.com">info@cvboyrecords.com</a>
+                <a href="mailto:cvboypro@gmail.com">cvboypro@gmail.com</a>
             </div>
         </div>
         <div class="footer-bottom">
@@ -371,10 +497,10 @@
         <div class="modal-content">
             <span class="close-modal" onclick="closeModal('privacyModal')">&times;</span>
             <h3>Política de Privacidade & Segurança (RGPD)</h3>
-            <p>A <strong>GlobalMind Consulting</strong> garante total sigilo profissional e proteção dos dados pessoais recolhidos através desta plataforma.</p>
-            <p><strong>1. Finalidade:</strong> Os dados inseridos (nome, contacto e resumo da necessidade) destinam-se exclusivamente à triagem, orçamentação e agendamento de sessões ou projetos.</p>
-            <p><strong>2. Confidencialidade:</strong> Nunca partilhamos ou vendemos informações de clientes a terceiros. As sessões de psicologia e mentoria académica são estritamente confidenciais.</p>
-            <p><strong>3. Direitos do Titular:</strong> Pode solicitar a alteração ou eliminação definitiva dos seus dados a qualquer momento através do e-mail <strong>info@cvboyrecords.com</strong>.</p>
+            <p>A <strong>GlobalMind Consulting</strong> garante confidencialidade e proteção dos dados pessoais recolhidos através desta plataforma.</p>
+            <p><strong>1. Finalidade:</strong> Os dados inseridos destinam-se ao registo do pedido, encaminhamento ao consultor responsável e gestão de serviços/transcrições.</p>
+            <p><strong>2. Sigilo Profissional:</strong> As sessões de psicologia, mentoria académica, integração sócio-profissional e documentos/áudios são tratados com sigilo.</p>
+            <p><strong>3. Direitos do Titular:</strong> Pode solicitar alteração ou eliminação dos seus dados através de <strong>cvboypro@gmail.com</strong> ou <strong>pintoc98@gmail.com</strong>.</p>
         </div>
     </div>
 
@@ -383,8 +509,8 @@
         <div class="modal-content">
             <span class="close-modal" onclick="closeModal('termsModal')">&times;</span>
             <h3>Termos de Serviço</h3>
-            <p><strong>Agendamentos:</strong> As sessões online têm duração padrão de 50 minutos via Google Meet. Reagendamentos devem ser comunicados via WhatsApp com pelo menos 24 horas de antecedência.</p>
-            <p><strong>Projetos Digitais & Revisões:</strong> Os prazos de entrega de traduções, revisões académicas e desenvolvimento de sistemas digitais são formalizados após análise inicial no WhatsApp.</p>
+            <p><strong>Sessões & Agendamentos:</strong> As sessões têm duração padrão de 50 minutos. Reagendamentos devem ser avisados com pelo menos 24 horas de antecedência.</p>
+            <p><strong>Transcrição (PDF + Word) & Pagamento:</strong> O acesso ao download em PDF e Word exige confirmação prévia do pagamento (Stripe ou transferência bancária). A revisão humana e áudios ruidosos seguem as regras de bloco/sobretaxa selecionadas.</p>
         </div>
     </div>
 

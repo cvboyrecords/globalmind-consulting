@@ -1,97 +1,195 @@
 // =========================================================================
-// CONFIGURAÇÃO DE INTEGRAÇÃO N8N & CONSULTORES
+// CONFIGURAÇÃO GLOBALMIND: WEBHOOK N8N, CONSULTORES, GEOPRICING & STRIPE
 // =========================================================================
-const N8N_WEBHOOK_URL = "https://brain.cvboyrecords.com/webhook/globalmind-lead"; 
+const N8N_WEBHOOK_URL = "https://brain.cvboyrecords.com/webhook/globalmind-lead";
+const STRIPE_TRANSCRIPT_LINK = "https://buy.stripe.com/9B65kD7cHd8ycDH5V11Jm0j";
 
 const CONSULTANTS = {
-    "Dra. Hirondina Conceição": "2389777678",
-    "Florivindo Monteiro": "33751370352"
+    "Florivindo Monteiro": "33751370352",
+    "Doutora Hirondina da Conceição Pinto Évora": "2389777678"
+};
+
+const GEO_PRICING = {
+    cv: {
+        regionLabel: "Cabo Verde",
+        currency: "CVE",
+        psicologia: 3500,
+        academico: 4000,
+        apoioEscolar: 2200,
+        linguas: 1800,
+        integracao: 3000,
+        digitalWeb: 35000,
+        digitalAuto: 45000,
+        tr15: 850,
+        tr60: 2500,
+        tr180: 6000,
+        rev15: 1600,
+        rev30: 3200
+    },
+    eu: {
+        regionLabel: "Europa",
+        currency: "EUR",
+        psicologia: 80,
+        academico: 65,
+        apoioEscolar: 38,
+        linguas: 28,
+        integracao: 55,
+        digitalWeb: 950,
+        digitalAuto: 1200,
+        tr15: 8,
+        tr60: 24,
+        tr180: 58,
+        rev15: 16,
+        rev30: 32
+    },
+    intl: {
+        regionLabel: "Internacional",
+        currency: "USD",
+        psicologia: 100,
+        academico: 75,
+        apoioEscolar: 45,
+        linguas: 32,
+        integracao: 65,
+        digitalWeb: 1150,
+        digitalAuto: 1400,
+        tr15: 9,
+        tr60: 28,
+        tr180: 65,
+        rev15: 20,
+        rev30: 40
+    }
 };
 
 let currentLang = 'pt';
+let currentGeo = 'eu';
+
+function formatMoney(amount, geoKey = currentGeo) {
+    const cfg = GEO_PRICING[geoKey] || GEO_PRICING.eu;
+    if (cfg.currency === "CVE") {
+        return `${amount.toLocaleString('pt-PT')} CVE`;
+    }
+    if (cfg.currency === "EUR") {
+        return `${amount} €`;
+    }
+    return `$${amount}`;
+}
+
+function detectInitialGeo() {
+    try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        const navLang = (navigator.language || "").toLowerCase();
+
+        if (tz.includes("Cape_Verde") || navLang.includes("kea") || navLang.endsWith("-cv")) {
+            return "cv";
+        }
+        if (tz.startsWith("Europe/") || navLang.endsWith("-pt") || navLang.endsWith("-fr") || navLang.endsWith("-es")) {
+            return "eu";
+        }
+        return "intl";
+    } catch (e) {
+        return "eu";
+    }
+}
 
 const i18n = {
     pt: {
         topBanner: "🌐 Consultoria Internacional 100% Remota & Automatizada • PT · FR · CV · EN · ES",
         brandSub: "Consultoria & Sistemas Digitais",
         navServices: "Serviços",
+        navTranscript: "Transcrição PDF/Word",
         navTeam: "Consultores",
         navSimulator: "Simulador & Agendamento",
         navFaq: "FAQ",
-        heroBadge: "✦ Excelência Humana & Engenharia Digital",
-        heroTitle: "Clareza Mental, Rigor Académico e Sistemas Digitais de Alta Performance",
-        heroSubtitle: "Uma abordagem holística que une Psicologia, Comunicação Multilingue, Mentoria Científica e Automação com Inteligência Artificial — sem fronteiras geográficas.",
+        heroBadge: "✦ Excelência Humana, Automação & Engenharia Digital",
+        heroTitle: "Clareza Estratégica, Rigor Académico e Sistemas Digitais de Alta Performance",
+        heroSubtitle: "Consultoria especializada, apoio escolar e linguístico, integração sócio-profissional, agentes de IA e transcrição paga em PDF e Word — com preços adaptados ao seu mercado.",
         heroBtnPrimary: "Simular Orçamento & Agendar",
-        heroBtnSecondary: "Explorar Soluções",
+        heroBtnTranscript: "Transcrição Áudio (PDF + Word)",
         stat1Num: "5 Idiomas",
-        metric1: "Atendimento Global",
-        stat2Num: "100% Remoto",
-        metric2: "Sigilo & Flexibilidade",
-        stat3Num: "2 Especialistas",
-        metric3: "Ciência Humana + Tecnologia",
-        servicesKicker: "Arquitetura Multidisciplinar",
-        servicesTitle: "Soluções Sob Medida para Pessoas e Empresas",
-        servicesLead: "Transparência total de honorários e acompanhamento personalizado em cada etapa.",
+        metric1: "PT · FR · CV · EN · ES",
+        stat2Num: "CVE · EUR · USD",
+        metric2: "Geopricing Inteligente",
+        stat3Num: "PDF + Word",
+        metric3: "Transcrição + Revisão Humana",
+        servicesKicker: "Arquitetura de Serviços",
+        servicesTitle: "Soluções Com Margem e Rigor Para Cada Mercado",
+        servicesLead: "Preços ajustados automaticamente à região selecionada para garantir qualidade e rentabilidade sustentável.",
         perSession: "/ sessão 50 min",
-        perPage: "/ página",
-        perSessionSpec: "/ sessão especializada",
-        from150: "Desde 150 €",
+        perPage: "/ pág. (~250 pal.)",
+        fromPrefix: "Desde",
         perProject: "/ projeto",
-        newBadge: "Novo Pilar Tech",
-        s1Title: "Psicologia & Desenvolvimento",
-        s1Li1: "Apoio comportamental e gestão de ansiedade",
-        s1Li2: "Orientação e transição de carreira",
-        s1Li3: "Resolução de bloqueios pessoais e foco",
-        s2Title: "Línguas & Comunicação",
-        s2Li1: "Redação e revisão profissional em 5 idiomas",
-        s2Li2: "Tradução técnica e preparação de entrevistas",
-        s2Li3: "Comunicação intercultural internacional",
-        s3Title: "Desenvolvimento Académico",
-        s3Li1: "Acompanhamento metodológico rigoroso",
-        s3Li2: "Orientação para teses, TFCs e artigos",
-        s3Li3: "Estratégias de organização e produtividade",
-        s4Title: "Engenharia Digital, IA & Sites",
-        s4Li1: "Websites de alta conversão e sistemas digitais",
-        s4Li2: "Automação de fluxos (n8n, WhatsApp, CRM)",
-        s4Li3: "Diagnóstico digital e integração com IA",
+        techBadge: "Alta Performance",
+        sPsicoTitle: "Psicologia Clínica, Saúde, Escolar & Educacional",
+        sPsicoLi1: "Psicologia clínica e da saúde",
+        sPsicoLi2: "Psicologia escolar e educacional",
+        sPsicoLi3: "Apoio emocional, foco e regulação",
+        sAcadTitle: "Mentoria Académica & Teses",
+        sAcadLi1: "Orientação metodológica de teses e TFCs",
+        sAcadLi2: "Estruturação científica e defesa académica",
+        sAcadLi3: "Acompanhamento com rigor académico",
+        sEscolarTitle: "Apoio Escolar & Explicações",
+        sEscolarLi1: "Acompanhamento escolar contínuo e reforço",
+        sEscolarLi2: "Métodos de estudo e organização de tarefas",
+        sEscolarLi3: "Preparação para avaliações e exames",
+        sLinguasTitle: "Línguas, Tradução & Revisão Humana",
+        sLinguasLi1: "Tradução e redação multilingue (PT, FR, CV, EN, ES)",
+        sLinguasLi2: "Revisão humana rigorosa de textos e documentos",
+        sLinguasLi3: "Mínimo de 2 páginas ou +35% em textos técnicos",
+        sIntegracaoTitle: "Integração Sócio-Profissional",
+        sIntegracaoLi1: "Adaptação profissional, CV e entrevistas",
+        sIntegracaoLi2: "Inserção laboral e mobilidade internacional",
+        sIntegracaoLi3: "Plano prático de posicionamento no mercado",
+        sDigitalTitle: "Engenharia Digital, Web, Automação & Agentes IA",
+        sDigitalLi1: "Websites de alta conversão e arquitetura digital",
+        sDigitalLi2: "Automação n8n, WhatsApp, CRM e APIs",
+        sDigitalLi3: "Agentes de IA inteligentes (setup + manutenção)",
         cardBtn: "Selecionar Serviço →",
+        trBadge: "🎧 Áudio Para PDF & Word (.DOCX) • Pagamento Antes do Download",
+        trTitle: "Transcrição Profissional Com Entrega em PDF e Word",
+        trLead: "Teste primeiro a demonstração real sem gastar tokens de IA. O download dos ficheiros finais em PDF e Word só é libertado após confirmação do pagamento.",
+        demoKicker: "Demonstração Real Pronta (\"Efeito Uau!\")",
+        demoTitle: "Amostra: Entrevista Académica & Reunião Executiva (00:45)",
+        demoSub: "Veja como o sistema estrutura o texto com tópicos, formatação limpa para PDF e documento editável em Word.",
+        btnPreviewPdf: "📄 Pré-ver PDF",
+        btnPreviewDocx: "📝 Pré-ver Word (.docx)",
+        lblTrPack: "Escolha o Pacote de Minutos *",
+        lblHumanReview: "Revisão Humana Especializada (Extra)",
+        revOptNone: "Sem revisão humana (Apenas formatação PDF + Word)",
+        lblAudioQual: "Condição do Áudio",
+        qualNormal: "Áudio nítido / voz clara (Tarifa padrão)",
+        qualNoisy: "Ruído de fundo / vários interlocutores (+30%)",
+        lblTrTotal: "Total do Pacote de Transcrição:",
+        payTitle: "1. Efetue o Pagamento Antes de Liberar o Download (PDF + Word)",
+        payDesc: "Para evitar abuso de processamento e garantir prioridade de entrega, os ficheiros em PDF e Word só são libertados após pagamento.",
+        confirmPayLabel: "Confirmo que realizei o pagamento pelo link Stripe ou transferência bancária e preenchi a referência para libertar os ficheiros PDF e Word.",
+        lblPayRef: "Referência / Comprovativo de Pagamento *",
+        lblAudioFile: "Ficheiro de Áudio (MP3, WAV, M4A, OGG)",
+        lockedMsg: "🔒 Download bloqueado: preencha a referência de pagamento e marque a confirmação acima.",
+        unlockedMsg: "🔓 Pagamento confirmado! Pode descarregar os ficheiros em PDF e Word (.docx).",
         teamKicker: "Liderança & Especialização",
         teamTitle: "A Dupla Multidisciplinar",
-        teamLead: "Escolha diretamente o especialista ideal para o seu objetivo.",
-        hcRole: "Ciências Humanas, Línguas & Academia",
-        hcBio: "Especialista em Psicologia, Comunicação Multilingue e Orientação Académica rigorosa. Atendimento humanizado e confidencial.",
+        teamLead: "Roteamento inteligente por área de especialidade para resposta rápida e rigorosa.",
+        fmRole: "Engenharia Digital, IA, Apoio Escolar, Línguas & Integração",
+        fmBio: "Especialista em Engenharia Digital, Web, Automação & Agentes de IA, Apoio Escolar, Línguas, Revisão Humana e Integração Sócio-Profissional. E-mail: cvboypro@gmail.com.",
+        fmLoc: "📍 França / Cabo Verde / Remoto Global",
+        hcRole: "Mentoria Académica, Psicologia, Línguas, Integração & IA",
+        hcBio: "Especialista em Mentoria Académica / Teses, Psicologia Clínica e da Saúde, Psicologia Escolar e Educacional, Línguas, Integração Sócio-Profissional, Engenharia Digital, Automação, Agentes de IA e Revisão Humana. E-mail: pintoc98@gmail.com.",
         hcLoc: "📍 Cabo Verde / Remoto Global",
-        fmRole: "Engenharia Digital, Automação & IA",
-        fmBio: "Arquiteto de Sistemas Digitais, Websites de Alta Conversão e Automações Inteligentes para negócios e profissionais.",
-        fmLoc: "📍 França / Remoto Global",
         directWa: "WhatsApp Direto ↗",
-        flowKicker: "Engenharia do Processo",
-        flowTitle: "Como Funciona o Nosso Fluxo Digital",
-        f1Title: "Triagem & Simulação",
-        f1Desc: "Selecione a área, o volume de páginas/sessões e o consultor pretendido abaixo.",
-        f2Title: "Registo Automatizado",
-        f2Desc: "O nosso sistema regista o seu dossiê de forma segura e notifica a equipa de imediato.",
-        f3Title: "Contacto WhatsApp",
-        f3Desc: "É redirecionado diretamente para o WhatsApp do consultor escolhido com o resumo pronto.",
-        f4Title: "Sessão Google Meet",
-        f4Desc: "Atendimento remoto de alta qualidade com link exclusivo e acompanhamento contínuo.",
-        simBadge: "⚡ Triagem & Orçamento Instantâneo",
-        simTitle: "Configure a Sua Consultoria",
-        simLead: "Preencha os dados abaixo. O seu pedido é registado automaticamente e abre o WhatsApp do consultor selecionado.",
+        simBadge: "⚡ Triagem Automatizada + Webhook n8n",
+        simTitle: "Configure a Sua Consultoria ou Projeto",
+        simLead: "O seu pedido é enviado ao webhook, registado no Google Sheets, confirmado por e-mail e encaminhado ao consultor certo no WhatsApp.",
         lblService: "Área / Serviço Pretendido *",
-        optPsico: "Psicologia & Apoio Individual (40€ / sessão)",
-        optLinguas: "Línguas, Redação & Tradução (20€ / página)",
-        optAcad: "Mentoria & Monografias / TFC (45€ / sessão)",
-        optDigital: "Engenharia Digital, Automação & Websites (Desde 150€)",
         lblConsultant: "Consultor Pretendido *",
-        lblQtySessions: "Número de Sessões (50 min):",
-        lblQtyPages: "Número de Páginas:",
+        lblQtySessions: "Número de Sessões / Unidades:",
+        lblQtyPages: "Número de Páginas (mín. 1):",
         lblEstimate: "Investimento Estimado:",
-        lblDigitalScope: "Modalidade do Projeto Digital:",
-        optDiag: "Diagnóstico Digital Gratuito (15 min)",
-        optLanding: "Landing Page / Website Profissional (Desde 150€)",
-        optAuto: "Automação n8n / WhatsApp / CRM (Desde 200€)",
-        optFull: "Ecossistema Completo Web + IA (Sob Consulta)",
+        lblDigitalScope: "Modalidade do Projeto Digital / IA:",
+        optWeb: "Engenharia Digital / Web / Sites",
+        optAuto: "Automação n8n / WhatsApp / CRM",
+        optAgent: "Agentes de IA & Fluxos Inteligentes (+ Manutenção)",
+        optFull: "Ecossistema Completo Web + Agentes IA (Sob Consulta)",
+        customQuote: "Sob Consulta",
         lblName: "O Seu Nome Completo *",
         lblWhatsapp: "O Seu WhatsApp (com indicativo) *",
         lblEmail: "O Seu E-mail *",
@@ -100,99 +198,130 @@ const i18n = {
         privacyLink: "Política de Privacidade (RGPD)",
         termsLink: "Termos de Serviço",
         btnSubmit: "Registar Pedido & Abrir WhatsApp do Consultor",
+        btnSending: "A registar pedido...",
         faqKicker: "Dúvidas Frequentes",
         faqTitle: "Perguntas & Respostas",
-        q1: "As sessões de Psicologia e Mentoria são 100% confidenciais?",
-        a1: "Sim, absolutamente. Seguimos rigorosamente os códigos de ética profissional e o Regulamento Geral sobre a Proteção de Dados (RGPD). Todas as sessões ocorrem em salas privadas encriptadas via Google Meet.",
-        q2: "Como funciona a cobrança por página em Línguas e Tradução?",
-        a2: "O valor de referência é de 20€ por página padrão (aprox. 250-300 palavras). Após enviar o seu pedido no simulador, analisamos o documento e confirmamos o prazo exato de entrega.",
-        q3: "Que tipos de sistemas e automações desenvolvem no pilar Digital?",
-        a3: "Desenvolvemos websites profissionais de alta conversão, lojas digitais, integrações com WhatsApp, automações de processos com n8n, Google Sheets/CRM e assistentes com Inteligência Artificial para empresas e profissionais liberais.",
+        q1: "Como funciona o Geopricing (CVE / EUR / USD)?",
+        a1: "A plataforma deteta automaticamente a região do utilizador (Cabo Verde em CVE, Europa em EUR ou Internacional em USD) e permite alterar manualmente a moeda no topo a qualquer momento, mantendo margens justas para os consultores.",
+        q2: "Como funciona a transcrição de áudio em PDF e Word com pagamento prévio?",
+        a2: "Pode testar a demonstração prévia sem custo de tokens, escolher o pacote de minutos (e opcionalmente adicionar revisão humana), efetuar o pagamento via Stripe ou transferência bancária e só então descarregar os ficheiros em PDF e Word (.docx).",
+        q3: "Quem atende cada especialidade na GlobalMind Consulting?",
+        a3: "Florivindo Monteiro apoia em Apoio Escolar, Línguas, Integração Sócio-Profissional, Engenharia Digital / IA / Web e Automação & Agentes de IA. A Doutora Hirondina da Conceição Pinto Évora apoia em Mentoria Académica / Teses, Psicologia (Clínica e da Saúde / Escolar e Educacional), Línguas, Integração Sócio-Profissional, Engenharia Digital / Automação, Agentes de IA e Revisão Humana.",
         q4: "Quais são os métodos de pagamento aceites?",
-        a4: "Aceitamos transferência bancária europeia (SEPA), MB Way, PayPal e pagamentos internacionais acordados diretamente na confirmação da sessão pelo WhatsApp.",
-        footerDesc: "Consultoria Multidisciplinar Online & Engenharia Digital. Atendimento internacional em PT, FR, CV, EN e ES."
+        a4: "Aceitamos pagamento online via link Stripe (cartões, Apple Pay, Link e métodos suportados), transferência/depósito bancário em Cabo Verde (Banco Interatlântico) e acordos diretos durante o atendimento.",
+        footerDesc: "Consultoria Multidisciplinar, Engenharia Digital, Agentes de IA & Transcrição PDF/Word. Contactos: cvboypro@gmail.com e pintoc98@gmail.com.",
+        srvPsico: "Psicologia Clínica, Saúde, Escolar & Educacional",
+        srvAcad: "Mentoria Académica & Teses",
+        srvEscolar: "Apoio Escolar & Explicações",
+        srvLinguas: "Línguas, Tradução & Revisão Humana",
+        srvIntegracao: "Integração Sócio-Profissional",
+        srvDigital: "Engenharia Digital, Web, Automação & Agentes IA",
+        unitSession: "sessão",
+        unitPage: "página",
+        pack15Label: "Express (até 15 min)",
+        pack60Label: "Académico / Reunião (até 60 min)",
+        pack180Label: "Pack Investigação (até 180 min)",
+        rev15Label: "+ Revisão Humana (15 min)",
+        rev30Label: "+ Revisão Humana (30 min)"
     },
     fr: {
         topBanner: "🌐 Conseil International 100% à Distance & Automatisé • PT · FR · CV · EN · ES",
         brandSub: "Conseil & Systèmes Digitaux",
         navServices: "Services",
+        navTranscript: "Transcription PDF/Word",
         navTeam: "Consultants",
         navSimulator: "Simulateur & RDV",
         navFaq: "FAQ",
-        heroBadge: "✦ Excellence Humaine & Ingénierie Digitale",
-        heroTitle: "Clarté Mentale, Rigueur Académique et Systèmes Digitaux Haute Performance",
-        heroSubtitle: "Une approche holistique unissant Psychologie, Communication Multilingue, Mentorat Scientifique et Automatisation IA — sans frontières.",
+        heroBadge: "✦ Excellence Humaine, Automatisation & Ingénierie Digitale",
+        heroTitle: "Clarté Stratégique, Rigueur Académique et Systèmes Digitaux Haute Performance",
+        heroSubtitle: "Conseil spécialisé, soutien scolaire et linguistique, intégration socio-professionnelle, agents IA et transcription payante en PDF et Word — adaptés à votre marché.",
         heroBtnPrimary: "Simuler & Réserver",
-        heroBtnSecondary: "Découvrir les Solutions",
+        heroBtnTranscript: "Transcription Audio (PDF + Word)",
         stat1Num: "5 Langues",
-        metric1: "Accompagnement Global",
-        stat2Num: "100% À Distance",
-        metric2: "Confidentialité & Souplesse",
-        stat3Num: "2 Experts",
-        metric3: "Sciences Humaines + Tech",
-        servicesKicker: "Architecture Multidisciplinaire",
-        servicesTitle: "Solutions Sur Mesure pour Particuliers et Entreprises",
-        servicesLead: "Transparence totale des honoraires et suivi personnalisé à chaque étape.",
+        metric1: "PT · FR · CV · EN · ES",
+        stat2Num: "CVE · EUR · USD",
+        metric2: "Geopricing Intelligent",
+        stat3Num: "PDF + Word",
+        metric3: "Transcription + Révision Humaine",
+        servicesKicker: "Architecture des Services",
+        servicesTitle: "Solutions Rentables et Rigoureuses Pour Chaque Marché",
+        servicesLead: "Tarifs adaptés automatiquement à la zone sélectionnée afin de préserver la qualité et la marge des consultants.",
         perSession: "/ séance 50 min",
-        perPage: "/ page",
-        perSessionSpec: "/ séance spécialisée",
-        from150: "Dès 150 €",
+        perPage: "/ page (~250 mots)",
+        fromPrefix: "Dès",
         perProject: "/ projet",
-        newBadge: "Nouveau Pôle Tech",
-        s1Title: "Psychologie & Développement",
-        s1Li1: "Soutien comportemental et gestion de l'anxiété",
-        s1Li2: "Orientation et transition de carrière",
-        s1Li3: "Résolution des blocages personnels",
-        s2Title: "Langues & Communication",
-        s2Li1: "Rédaction et révision professionnelle en 5 langues",
-        s2Li2: "Traduction technique et préparation aux entretiens",
-        s2Li3: "Communication interculturelle internationale",
-        s3Title: "Développement Académique",
-        s3Li1: "Suivi méthodologique rigoureux",
-        s3Li2: "Accompagnement mémoires, thèses et articles",
-        s3Li3: "Stratégies d'organisation et gestion du temps",
-        s4Title: "Ingénierie Digitale, IA & Sites Web",
-        s4Li1: "Sites web haute conversion et systèmes digitaux",
-        s4Li2: "Automatisation des flux (n8n, WhatsApp, CRM)",
-        s4Li3: "Diagnostic digital et intégration IA",
+        techBadge: "Haute Performance",
+        sPsicoTitle: "Psychologie Clinique, Santé, Scolaire & Éducative",
+        sPsicoLi1: "Psychologie clinique et de la santé",
+        sPsicoLi2: "Psychologie scolaire et éducative",
+        sPsicoLi3: "Soutien émotionnel, concentration et régulation",
+        sAcadTitle: "Mentorat Académique & Thèses",
+        sAcadLi1: "Encadrement méthodologique de mémoires et thèses",
+        sAcadLi2: "Structuration scientifique et soutenance",
+        sAcadLi3: "Accompagnement académique rigoureux",
+        sEscolarTitle: "Soutien Scolaire & Cours",
+        sEscolarLi1: "Suivi scolaire régulier et renforcement",
+        sEscolarLi2: "Méthodes de travail et organisation",
+        sEscolarLi3: "Préparation aux examens et évaluations",
+        sLinguasTitle: "Langues, Traduction & Révision Humaine",
+        sLinguasLi1: "Traduction et rédaction multilingue (PT, FR, CV, EN, ES)",
+        sLinguasLi2: "Révision humaine approfondie de documents",
+        sLinguasLi3: "Minimum 2 pages ou +35% pour textes techniques",
+        sIntegracaoTitle: "Intégration Socio-Professionnelle",
+        sIntegracaoLi1: "Adaptation professionnelle, CV et entretiens",
+        sIntegracaoLi2: "Insertion professionnelle et mobilité internationale",
+        sIntegracaoLi3: "Plan d'action concret sur le marché",
+        sDigitalTitle: "Ingénierie Digitale, Web, Automatisation & Agents IA",
+        sDigitalLi1: "Sites web haute conversion et architecture digitale",
+        sDigitalLi2: "Automatisation n8n, WhatsApp, CRM et APIs",
+        sDigitalLi3: "Agents IA intelligents (setup + maintenance)",
         cardBtn: "Choisir ce Service →",
+        trBadge: "🎧 Audio Vers PDF & Word (.DOCX) • Paiement Avant Téléchargement",
+        trTitle: "Transcription Professionnelle Avec Livraison PDF et Word",
+        trLead: "Testez d'abord la démonstration réelle sans consommer de tokens IA. Le téléchargement des fichiers PDF et Word n'est débloqué qu'après paiement.",
+        demoKicker: "Démo Réelle Prête (\"Effet Wahou !\")",
+        demoTitle: "Aperçu : Entretien Académique & Réunion Exécutive (00:45)",
+        demoSub: "Découvrez la structuration du texte avec titres, mise en page PDF et document Word modifiable.",
+        btnPreviewPdf: "📄 Aperçu PDF",
+        btnPreviewDocx: "📝 Aperçu Word (.docx)",
+        lblTrPack: "Choisissez le Pack de Minutes *",
+        lblHumanReview: "Révision Humaine Spécialisée (Option)",
+        revOptNone: "Sans révision humaine (Mise en forme PDF + Word)",
+        lblAudioQual: "Qualité de l'Audio",
+        qualNormal: "Audio clair / voix nette (Tarif standard)",
+        qualNoisy: "Bruit ambiant / plusieurs intervenants (+30%)",
+        lblTrTotal: "Total du Pack de Transcription :",
+        payTitle: "1. Effectuez le Paiement Avant de Débloquer le Téléchargement (PDF + Word)",
+        payDesc: "Pour éviter les abus et assurer une livraison fiable, les fichiers PDF et Word sont débloqués après confirmation du paiement.",
+        confirmPayLabel: "Je confirme avoir effectué le paiement via le lien Stripe ou virement bancaire et renseigné la référence pour débloquer les fichiers PDF et Word.",
+        lblPayRef: "Référence / Justificatif de Paiement *",
+        lblAudioFile: "Fichier Audio (MP3, WAV, M4A, OGG)",
+        lockedMsg: "🔒 Téléchargement verrouillé : saisissez la référence de paiement et cochez la confirmation ci-dessus.",
+        unlockedMsg: "🔓 Paiement confirmé ! Vous pouvez télécharger les fichiers PDF et Word (.docx).",
         teamKicker: "Leadership & Expertise",
         teamTitle: "Le Duo Multidisciplinaire",
-        teamLead: "Sélectionnez directement l'expert adapté à votre objectif.",
-        hcRole: "Sciences Humaines, Langues & Académie",
-        hcBio: "Spécialiste en Psychologie, Communication Multilingue et Orientation Académique rigoureuse. Accompagnement humain et confidentiel.",
+        teamLead: "Routage intelligent par spécialité pour une réponse rapide et structurée.",
+        fmRole: "Ingénierie Digitale, IA, Soutien Scolaire, Langues & Intégration",
+        fmBio: "Spécialiste en Ingénierie Digitale, Web, Automatisation & Agents IA, Soutien Scolaire, Langues, Révision Humaine et Intégration Socio-Professionnelle. E-mail : cvboypro@gmail.com.",
+        fmLoc: "📍 France / Cap-Vert / À Distance Global",
+        hcRole: "Mentorat Académique, Psychologie, Langues, Intégration & IA",
+        hcBio: "Spécialiste en Mentorat Académique / Thèses, Psychologie Clinique et de la Santé, Psychologie Scolaire et Éducative, Langues, Intégration Socio-Professionnelle, Ingénierie Digitale, Automatisation, Agents IA et Révision Humaine. E-mail : pintoc98@gmail.com.",
         hcLoc: "📍 Cap-Vert / À Distance Global",
-        fmRole: "Ingénierie Digitale, Automatisation & IA",
-        fmBio: "Architecte de Systèmes Digitaux, Sites Web Haute Conversion et Automatisations Intelligentes pour entreprises et indépendants.",
-        fmLoc: "📍 France / À Distance Global",
         directWa: "WhatsApp Direct ↗",
-        flowKicker: "Ingénierie du Processus",
-        flowTitle: "Notre Flux Opérationnel Digital",
-        f1Title: "Tri & Simulation",
-        f1Desc: "Sélectionnez le domaine, le volume et le consultant souhaité ci-dessous.",
-        f2Title: "Enregistrement Automatisé",
-        f2Desc: "Notre système enregistre votre dossier en toute sécurité et alerte l'équipe.",
-        f3Title: "Contact WhatsApp",
-        f3Desc: "Redirection directe vers le WhatsApp du consultant avec votre résumé prêt.",
-        f4Title: "Séance Google Meet",
-        f4Desc: "Consultation à distance de haute qualité avec lien privé et suivi continu.",
-        simBadge: "⚡ Diagnostic & Devis Instantané",
-        simTitle: "Configurez Votre Consultation",
-        simLead: "Remplissez le formulaire ci-dessous. Votre demande est enregistrée et ouvre le WhatsApp du consultant choisi.",
+        simBadge: "⚡ Tri Automatisé + Webhook n8n",
+        simTitle: "Configurez Votre Consultation ou Projet",
+        simLead: "Votre demande est envoyée au webhook, enregistrée dans Google Sheets, confirmée par e-mail et transmise au bon consultant sur WhatsApp.",
         lblService: "Domaine / Service Souhaité *",
-        optPsico: "Psychologie & Soutien Individuel (40€ / séance)",
-        optLinguas: "Langues, Rédaction & Traduction (20€ / page)",
-        optAcad: "Mentorat & Mémoires / Thèses (45€ / séance)",
-        optDigital: "Ingénierie Digitale, Automatisation & Sites (Dès 150€)",
         lblConsultant: "Consultant Souhaité *",
-        lblQtySessions: "Nombre de Séances (50 min) :",
-        lblQtyPages: "Nombre de Pages :",
+        lblQtySessions: "Nombre de Séances / Unités :",
+        lblQtyPages: "Nombre de Pages (min. 1) :",
         lblEstimate: "Investissement Estimé :",
-        lblDigitalScope: "Modalité du Projet Digital :",
-        optDiag: "Diagnostic Digital Gratuit (15 min)",
-        optLanding: "Landing Page / Site Web Professionnel (Dès 150€)",
-        optAuto: "Automatisation n8n / WhatsApp / CRM (Dès 200€)",
-        optFull: "Écosystème Complet Web + IA (Sur Devis)",
+        lblDigitalScope: "Modalité du Projet Digital / IA :",
+        optWeb: "Ingénierie Digitale / Web / Sites",
+        optAuto: "Automatisation n8n / WhatsApp / CRM",
+        optAgent: "Agents IA & Flux Intelligents (+ Maintenance)",
+        optFull: "Écosystème Complet Web + Agents IA (Sur Devis)",
+        customQuote: "Sur Devis",
         lblName: "Votre Nom Complet *",
         lblWhatsapp: "Votre WhatsApp (avec indicatif) *",
         lblEmail: "Votre E-mail *",
@@ -201,193 +330,262 @@ const i18n = {
         privacyLink: "Politique de Confidentialité (RGPD)",
         termsLink: "Conditions d'Utilisation",
         btnSubmit: "Enregistrer & Ouvrir WhatsApp du Consultant",
+        btnSending: "Enregistrement...",
         faqKicker: "Questions Fréquentes",
         faqTitle: "Foire Aux Questions",
-        q1: "Les séances de Psychologie et Mentorat sont-elles 100% confidentielles ?",
-        a1: "Oui, absolument. Nous respectons strictement la déontologie professionnelle et le RGPD. Toutes les séances se déroulent via Google Meet sécurisé.",
-        q2: "Comment fonctionne la tarification à la page en Langues et Traduction ?",
-        a2: "Le tarif de référence est de 20€ par page standard (env. 250-300 mots). Après envoi de votre demande, nous confirmons le délai exact.",
-        q3: "Quels systèmes et automatisations développez-vous dans le pôle Digital ?",
-        a3: "Nous créons des sites web haute conversion, boutiques digitales, intégrations WhatsApp, automatisations n8n, CRM Google Sheets et solutions IA sur mesure.",
+        q1: "Comment fonctionne le Geopricing (CVE / EUR / USD) ?",
+        a1: "La plateforme détecte automatiquement votre zone (Cap-Vert en CVE, Europe en EUR ou International en USD) et permet de changer la devise manuellement en haut à tout moment.",
+        q2: "Comment fonctionne la transcription audio en PDF et Word avec paiement préalable ?",
+        a2: "Vous pouvez tester la démo sans consommer de tokens, choisir votre pack de minutes (avec option de révision humaine), payer via Stripe ou virement bancaire puis télécharger les formats PDF et Word (.docx).",
+        q3: "Qui traite chaque spécialité chez GlobalMind Consulting ?",
+        a3: "Florivindo Monteiro intervient en Soutien Scolaire, Langues, Intégration Socio-Professionnelle, Ingénierie Digitale / IA / Web et Automatisation & Agents IA. La Doctora Hirondina da Conceição Pinto Évora intervient en Mentorat Académique / Thèses, Psychologie (Clinique et Santé / Scolaire et Éducative), Langues, Intégration Socio-Professionnelle, Ingénierie Digitale / Automatisation, Agents IA et Révision Humaine.",
         q4: "Quels moyens de paiement acceptez-vous ?",
-        a4: "Virement bancaire européen (SEPA), PayPal et solutions internationales convenues lors de la confirmation sur WhatsApp.",
-        footerDesc: "Conseil Multidisciplinaire en Ligne & Ingénierie Digitale. Accompagnement international en PT, FR, CV, EN et ES."
+        a4: "Paiement en ligne via lien Stripe (cartes, Apple Pay, Link, etc.), virement/dépôt bancaire au Cap-Vert (Banco Interatlântico) et modalités convenues lors du suivi.",
+        footerDesc: "Conseil Multidisciplinaire, Ingénierie Digitale, Agents IA & Transcription PDF/Word. Contacts : cvboypro@gmail.com et pintoc98@gmail.com.",
+        srvPsico: "Psychologie Clinique, Santé, Scolaire & Éducative",
+        srvAcad: "Mentorat Académique & Thèses",
+        srvEscolar: "Soutien Scolaire & Cours",
+        srvLinguas: "Langues, Traduction & Révision Humaine",
+        srvIntegracao: "Intégration Socio-Professionnelle",
+        srvDigital: "Ingénierie Digitale, Web, Automação & Agents IA",
+        unitSession: "séance",
+        unitPage: "page",
+        pack15Label: "Express (jusqu'à 15 min)",
+        pack60Label: "Académique / Réunion (jusqu'à 60 min)",
+        pack180Label: "Pack Recherche (jusqu'à 180 min)",
+        rev15Label: "+ Révision Humaine (15 min)",
+        rev30Label: "+ Révision Humaine (30 min)"
     },
     cv: {
-        topBanner: "🌐 Consultoria Internasional 100% Remotu & Automatizadu • PT · FR · CV · EN · ES",
+        topBanner: "🌐 Consultoria Internacional 100% Remotu & Automatizadu • PT · FR · CV · EN · ES",
         brandSub: "Consultoria & Sistemas Digital",
         navServices: "Serviçus",
+        navTranscript: "Transcriçon PDF/Word",
         navTeam: "Consultoris",
         navSimulator: "Simulador & Marcaçon",
         navFaq: "FAQ",
-        heroBadge: "✦ Exceléncia Humana & Engenharia Digital",
-        heroTitle: "Clareza Mental, Rigor Académico i Sistemas Digital di Alta Perfórmanci",
-        heroSubtitle: "Un abordagem Completu ki ta djunta Psicologia, Comunicaçon Multilingue, Mentoria Científica i Automaçon ku Inteligéncia Artificial — sen frontera.",
+        heroBadge: "✦ Exceléncia Humana, Automaçon & Engenharia Digital",
+        heroTitle: "Clareza Estratégika, Rigor Académico i Sistemas Digital di Alta Perfórmanci",
+        heroSubtitle: "Consultoria espesializadu, apoiu escolar i linguístiku, integraçon sócio-profissional, agentis di IA i transcriçon pagu na PDF i Word — ku preçus ajustadu pa bu mercadu.",
         heroBtnPrimary: "Simula Orçamentu & Marca",
-        heroBtnSecondary: "Odja Soluçons",
-        metric1: "Atendimentu Global",
-        metric2: "Sigilu & Flexibilidadi",
-        metric3: "Ciéncia Humana + Tecnologia",
-        servicesKicker: "Arquitetura Multidisciplinar",
-        servicesTitle: "Soluçons Fetu pa Pessoas i Empresas",
-        servicesLead: "Transparência total na preçus i acompanhamentu personalizadu.",
+        heroBtnTranscript: "Transcriçon Áudio (PDF + Word)",
+        stat1Num: "5 Linguas",
+        metric1: "PT · FR · CV · EN · ES",
+        stat2Num: "CVE · EUR · USD",
+        metric2: "Geopricing Inteligenti",
+        stat3Num: "PDF + Word",
+        metric3: "Transcriçon + Revison Humanu",
+        servicesKicker: "Arquitetura di Serviçus",
+        servicesTitle: "Soluçons ku Lucru i Rigor Pa Cada Merkadu",
+        servicesLead: "Preçus ajustadu automaticamenti pa bu zona pa garanti quualidadi i ganho justu pa consultoris.",
         perSession: "/ sesson 50 min",
-        perPage: "/ página",
-        perSessionSpec: "/ sesson specializada",
-        from150: "Desdi 150 €",
-        newBadge: "Novu Pilar Tech",
-        s1Title: "Psicologia & Desenvolvimentu",
-        s1Li1: "Apoiu comportamental i geston di ansiedadi",
-        s1Li2: "Orientaçon i transiçon di carrera",
-        s1Li3: "Resoluçons di bloqueius pessoal i focu",
-        s2Title: "Linguas & Comunicason",
-        s2Li1: "Redaçon i revison profissional na 5 lingua",
-        s2Li2: "Traduçon técnika i preparaçon pa entrevista",
-        s2Li3: "Comunicaçon intercultural internacional",
-        s3Title: "Desenvolvimentu Académicu",
-        s3Li1: "Acompanhamentu metodológicu rigorosu",
-        s3Li2: "Orientaçon pa tesi, TFC i artigus",
-        s3Li3: "Estratégia di organizaçon i tempu",
-        s4Title: "Engenharia Digital, IA & Sites",
-        s4Li1: "Websites di alta converson i sistemas digital",
-        s4Li2: "Automason di fluxus (n8n, WhatsApp, CRM)",
-        s4Li3: "Diagnósticu digital i integraçon ku IA",
-        cardBtn: "Skodji Serviçu →",
-        teamKicker: "Liderança & Espesializaçon",
+        perPage: "/ pájina (~250 pal.)",
+        fromPrefix: "Desdi",
+        perProject: "/ projetu",
+        techBadge: "Alta Perfórmanci",
+        sPsicoTitle: "Psicolojia Clínicu, Saúdi, Escolar & Educacional",
+        sPsicoLi1: "Psicologia Clíniku i di saúdi",
+        sPsicoLi2: "Psicologia escolar i educacional",
+        sPsicoLi3: "Apoiu emocional, focu i regulaçon",
+        sAcadTitle: "Mentoria Académico & Tesi",
+        sAcadLi1: "Orientason metodológico di tesi i TFC",
+        sAcadLi2: "Struturaçon cíentíficu i defesa académico",
+        sAcadLi3: "Acompanhamentu ku rigor académico",
+        sEscolarTitle: "Apoiu Escolar & Splicaçon",
+        sEscolarLi1: "Acompanhamentu escolar i reforço",
+        sEscolarLi2: "Métodu di estudu i organizason",
+        sEscolarLi3: "Preparaçon pa provas i exames",
+        sLinguasTitle: "Linguas, Traduçon & Revison Humanu",
+        sLinguasLi1: "Traduçon i redaçon multilingue (PT, FR, CV, EN, ES)",
+        sLinguasLi2: "Revison humanu rigorosu di testu i dokumentu",
+        sLinguasLi3: "Mínimu 2 página ou +35% na testu técnico",
+        sIntegracaoTitle: "Integraçon Sócio-Profissional",
+        sIntegracaoLi1: "Adaptason profissional, CV i entrevista",
+        sIntegracaoLi2: "Inserçon na trabadju i mobilidadi internacional",
+        sIntegracaoLi3: "Plano prático pa entra na mercado",
+        sDigitalTitle: "Engenharia Digital, Web, Automaçon & Agentis IA",
+        sDigitalLi1: "Websites di alta converson i arquitetura digital",
+        sDigitalLi2: "Automaçon n8n, WhatsApp, CRM i APIs",
+        sDigitalLi3: "Agentis di IA inteligenti (setup + manutenson)",
+        cardBtn: "Skodje Serviçu →",
+        trBadge: "🎧 Áudiu Pa PDF & Word (.DOCX) • Pagamentu Antis di Baixa",
+        trTitle: "Transcriçon Profissional Ku Entrega na PDF i Word",
+        trLead: "Testa primeru demonstraçon real sen gasta token di IA. Download di PDF i Word ta liberta sô dipôz di confirma pagamentu.",
+        demoKicker: "Demonstrason Real Pronto (\"Efeitu Uau!\")",
+        demoTitle: "Amostra: Intrevista Académico & Runion Executivo (00:45)",
+        demoSub: "Odja modi ki sistema ta organiza testu ku tópicos, PDF limpo i Word editável.",
+        btnPreviewPdf: "📄 Odja PDF",
+        btnPreviewDocx: "📝 Odja Word (.docx)",
+        lblTrPack: "Skodje Pacoti di Minutos *",
+        lblHumanReview: "Revison Humanu Especializadu (Éstra)",
+        revOptNone: "Sem revison humanu (Sô formatason PDF + Word)",
+        lblAudioQual: "Condiçon di Áudio",
+        qualNormal: "Áudiu claro / vóz limpo (Preço padron)",
+        qualNoisy: "Baruju na fundu / txeu pessoa ta fla (+30%)",
+        lblTrTotal: "Total di Pacoti di Transcriçon:",
+        payTitle: "1. Faze Pagamentu Antis di Liberta Download (PDF + Word)",
+        payDesc: "Pa evita abuso i garanti entrega sério, ficheros PDF i Word ta liberta dipôz di pagamento.",
+        confirmPayLabel: "N ta confirma ma N faze pagamentu na link Stripe ou transferénsia bancáriu i N mete referéncia pa liberta PDF i Word.",
+        lblPayRef: "Referéncia / Comprovativo di Pagamento *",
+        lblAudioFile: "Fichero di Áudio (MP3, WAV, M4A, OGG)",
+        lockedMsg: "🔒 Download trancado: mete referéncia di pagamentu i marca confirmaçon riba.",
+        unlockedMsg: "🔓 Pagamentu confirmado! Bu pode faze download di PDF i Word (.docx).",
+        teamKicker: "Liderança & Espesialisaçon",
         teamTitle: "Dupla Multidisciplinar",
-        teamLead: "Skodji diretamenti especialista ideal pa bu objetivu.",
-        hcRole: "Ciéncias Humanas, Linguas & Académia",
-        hcBio: "Especialista na Psicologia, Comunicaçon Multilingue i Orientaçon Académica rigorosu. Atendimentu humanizadu i confidencial.",
-        fmRole: "Engenharia Digital, Automaçon & IA",
-        fmBio: "Arquitetu di Sistemas Digital, Websites di Alta Converson i Automaçons Inteligenti pa negoçius i profissionais.",
-        flowKicker: "Engenharia di Processu",
-        flowTitle: "Modo ki Nôz Fluxu Digital Ta Funciona",
-        f1Title: "Triagen & Simulaçon",
-        f1Desc: "Skodje área, Quantidadi di páginas/sessons i consultor embaixu.",
-        f2Title: "Registu Automatizadu",
-        f2Desc: "Nôz sistema ta regista bu pedidu ku segurança i ta aviza equipa logu.",
-        f3Title: "Contactu WhatsApp",
-        f3Desc: "Bu ta abri diretu WhatsApp di consultor skodjêdu ku resumu prontu.",
-        f4Title: "Sesson Google Meet",
-        f4Desc: "Atendimentu remotu di alta qualidadi ku link exclusivu.",
-        simBadge: "⚡ Triagen & Orçamentu Instantâniu",
-        simTitle: "Configura Bu Consultoria",
-        simLead: "Prenchi dadus em baixu. Bu pedidu ta registadu automaticamenti i ta abri WhatsApp di consultor.",
+        teamLead: "Roteamentu inteligenti pa cada área pa resposta rápido i sério.",
+        fmRole: "Engenharia Digital, IA, Apoio Escolar, Linguas & Integraçon",
+        fmBio: "Especialista na Engenharia Digital, Web, Automaçon & Agentis IA, Apoio Escolar, Linguas, Revison Humano i Integraçon Sócio-Profissional. E-mail: cvboypro@gmail.com.",
+        fmLoc: "📍 Fransa / Cabo Verde / Remoto Global",
+        hcRole: "Mentoria Académico, Psicologia, Linguas, Integraçon & IA",
+        hcBio: "Especialista na Mentoria Académico / Tesi, Psicologia Clínico i di Saúdi, Psicologia Escolar i Educacional, Linguas, Integraçon Sócio-Profissional, Engenharia Digital, Automaçon, Agentis IA i Revison Humanu. E-mail: pintoc98@gmail.com.",
+        hcLoc: "📍 Kabu Verdi / Remotu Global",
+        directWa: "WhatsApp Direto ↗",
+        simBadge: "⚡ Triagen Automatizado + Webhook n8n",
+        simTitle: "Configura Bu Consultoria ou Projetu",
+        simLead: "Bu pedidu ta bai pa webhook, ta grava na Google Sheets, ta manda confirmaçon pa e-mail i ta abri WhatsApp di consultor.",
         lblService: "Área / Serviçu Pretendidu *",
-        optPsico: "Psicologia & Apoiu Individual (40€ / seson)",
-        optLinguas: "Linguas, Redaçon & Traduçon (20€ / pájina)",
-        optAcad: "Mentoria & Monografias / TFC (45€ / seson)",
-        optDigital: "Engenharia Digital, Automaçon & Sites (Desdi 150€)",
         lblConsultant: "Consultor Pretendidu *",
-        lblQtySessions: "Númeru di Sessons (50 min):",
-        lblQtyPages: "Númeru di Páginas:",
+        lblQtySessions: "Númeru di Sessons / Unidadis:",
+        lblQtyPages: "Númeru di Páginas (mín. 1):",
         lblEstimate: "Investimentu Estimadu:",
-        lblDigitalScope: "Modalidadi di Projetu Digital:",
-        optDiag: "Diagnósticu Digital Gratuitu (15 min)",
-        optLanding: "Landing Page / Website Profisional (Desdi 150€)",
-        optAuto: "Automaçon n8n / WhatsApp / CRM (Desdi 200€)",
-        optFull: "Ecossistema Completu Web + IA (Sob Consulta)",
-        lblName: "Bu Nomi Completu *",
-        lblWhatsapp: "Bu WhatsApp (ku indikativu) *",
+        lblDigitalScope: "Modalidadi di Projetu Digital / IA:",
+        optWeb: "Engenharia Digital / Web / Sites",
+        optAuto: "Automaçon n8n / WhatsApp / CRM",
+        optAgent: "Agentis di IA & Fluxus Inteligenti (+ Manutençon)",
+        optFull: "Ecossistema Completo Web + Agentis IA (Sob Consulta)",
+        customQuote: "Sob Consulta",
+        lblName: "Bu Nomi Completo *",
+        lblWhatsapp: "Bu WhatsApp (cu indicativo) *",
         lblEmail: "Bu E-mail *",
-        lblMsg: "Descreve un pocu bu objectivu ou prazu *",
+        lblMsg: "Descreve un poco bu objetivu ou prazu *",
         gdprText: "N ta concorda cu tratamentu confidencial di nhas dadus conformi",
         privacyLink: "Política di Privacidadi (RGPD)",
         termsLink: "Termus di Serviçu",
         btnSubmit: "Regista Pedidu & Abri WhatsApp di Consultor",
+        btnSending: "A regista pedidu...",
         faqKicker: "Dúvidas Frequentis",
         faqTitle: "Perguntas & Respostas",
-        q1: "Sessons di Psicolojia i Mentoria ê 100% confidencial?",
-        a1: "Sim, absolutamenti. Nu ta sigui rigorosamenti ética profissional i RGPD. Tudu sessons ta fazedu na sala privadu via Google Meet.",
-        q2: "Modo ki cobrança pa página ta funciona na Linguas i Traduçon?",
-        a2: "Preçu di referência ê 20€ pa página padron. Dipôz di manda pedidu, nu ta analiza documentu i confirma prazu exatu.",
-        q3: "Ki tipu di sistemas i automaçons nhôz ta disenvolve?",
-        a3: "Nu ta kria websites profissionais, lojas digital, integraçons ku WhatsApp, automaçons ku n8n, Google Sheets/CRM i soluçons ku Inteligéncia Artificial.",
-        q4: "Ki métodus di pagamentu nhos ta aceta?",
-        a4: "Nu ta aceta transferência bancária europeia (SEPA), MB Way, PayPal i pagamentus internacional combinadu na WhatsApp.",
-        footerDesc: "Consultoria Multidisciplinar Online & Engenharia Digital. Atendimentu internacional na PT, FR, CV, EN i ES."
+        q1: "Modi ki Geopricing (CVE / EUR / USD) ta funciona?",
+        a1: "Sistema ta odja bu zona (Cabo Verde na CVE, Europa na EUR ou Internacional na USD) i ta dexa bu muda moeda di riba qualquer hora ki bu krê.",
+        q2: "Modi ki transcriçon na PDF i Word ku pagamento antis ta funciona?",
+        a2: "Bu ta odja demonstraçon sem gasta token, skodje pacote di minutos (ku opçon di revison humanu), paga na Stripe ou transferéncia i dipôz ta baixa PDF i Word (.docx).",
+        q3: "Kenha ki ta apoia cada área na GlobalMind Consulting?",
+        a3: "Florivindo Monteiro ta apoia na Apoio Escolar, Linguas, Integraçon Sócio-Profisional, Engenharia Digital / IA / Web i Automaçon & Agentis IA. Dotora Hirondina da Conceição Pinto Évora ta apoia na Mentoria Académico / Tesi, Psicologia (Clínico i Saúde / Escolar i Educacional), Linguas, Integraçon Sócio-Profissional, Engenharia Digital / Automaçon, Agentis IA i Revison Humano.",
+        q4: "Ki métodos di pagamento nhos ta aceta?",
+        a4: "Nu ta aceta pagamento online na link Stripe, transferéncia/depósitu na Cabo Verde (Banco Interatlântico) i combinado na atendimento.",
+        footerDesc: "Consultoria Multidisciplinar, Engenharia Digital, Agentis IA & Transcriçon PDF/Word. contatos: cvboypro@gmail.com i pintoc98@gmail.com.",
+        srvPsico: "Psicologia Clínico, Saúdi, Escolar & Educacional",
+        srvAcad: "Mentoria Académico & Tesi",
+        srvEscolar: "Apoiu Escolar & Splikason",
+        srvLinguas: "Linguas, Traduçon & Revison Humanu",
+        srvIntegracao: "Integraçon Sócio-Profissional",
+        srvDigital: "Engenharia Digital, Web, Automaçon & Agentis IA",
+        unitSession: "sesson",
+        unitPage: "página",
+        pack15Label: "Express (té 15 min)",
+        pack60Label: "Académico / Reunion (té 60 min)",
+        pack180Label: "Pack Investigaçon (té 180 min)",
+        rev15Label: "+ Revison Humano (15 min)",
+        rev30Label: "+ Revison Humano (30 min)"
     },
     en: {
         topBanner: "🌐 International 100% Remote & Automated Consulting • PT · FR · CV · EN · ES",
         brandSub: "Consulting & Digital Systems",
         navServices: "Services",
+        navTranscript: "PDF/Word Transcript",
         navTeam: "Consultants",
         navSimulator: "Simulator & Booking",
         navFaq: "FAQ",
-        heroBadge: "✦ Human Excellence & Digital Engineering",
-        heroTitle: "Mental Clarity, Academic Rigor, and High-Performance Digital Systems",
-        heroSubtitle: "A holistic approach uniting Psychology, Multilingual Communication, Scientific Mentorship, and AI Automation — without borders.",
+        heroBadge: "✦ Human Excellence, Automation & Digital Engineering",
+        heroTitle: "Strategic Clarity, Academic Rigor, and High-Performance Digital Systems",
+        heroSubtitle: "Specialized consulting, tutoring and languages, socio-professional integration, AI agents, and paid audio-to-PDF/Word transcription — priced by market.",
         heroBtnPrimary: "Simulate & Book Now",
-        heroBtnSecondary: "Explore Solutions",
+        heroBtnTranscript: "Audio Transcript (PDF + Word)",
         stat1Num: "5 Languages",
-        metric1: "Global Reach",
-        stat2Num: "100% Remote",
-        metric2: "Confidential & Flexible",
-        stat3Num: "2 Specialists",
-        metric3: "Human Science + Tech",
-        servicesKicker: "Multidisciplinary Architecture",
-        servicesTitle: "Tailored Solutions for Individuals & Businesses",
-        servicesLead: "Complete fee transparency and personalized support at every stage.",
+        metric1: "PT · FR · CV · EN · ES",
+        stat2Num: "CVE · EUR · USD",
+        metric2: "Smart Geopricing",
+        stat3Num: "PDF + Word",
+        metric3: "Transcript + Human Review",
+        servicesKicker: "Service Architecture",
+        servicesTitle: "Profitable, Rigorous Solutions For Every Market",
+        servicesLead: "Pricing automatically adapts to your selected market to protect consultant margins and delivery quality.",
         perSession: "/ 50 min session",
-        perPage: "/ page",
-        perSessionSpec: "/ specialized session",
-        from150: "From 150 €",
+        perPage: "/ page (~250 words)",
+        fromPrefix: "From",
         perProject: "/ project",
-        newBadge: "New Tech Pillar",
-        s1Title: "Psychology & Development",
-        s1Li1: "Behavioral support and anxiety management",
-        s1Li2: "Career guidance and transition",
-        s1Li3: "Overcoming personal blocks and focus",
-        s2Title: "Languages & Communication",
-        s2Li1: "Professional writing and proofreading in 5 languages",
-        s2Li2: "Technical translation and interview prep",
-        s2Li3: "International intercultural communication",
-        s3Title: "Academic Development",
-        s3Li1: "Rigorous methodological guidance",
-        s3Li2: "Mentorship for theses, dissertations, and papers",
-        s3Li3: "Time management and organization strategies",
-        s4Title: "Digital Engineering, AI & Web",
-        s4Li1: "High-converting websites and digital systems",
-        s4Li2: "Workflow automation (n8n, WhatsApp, CRM)",
-        s4Li3: "Digital diagnostics and AI integration",
+        techBadge: "High Performance",
+        sPsicoTitle: "Clinical, Health, School & Educational Psychology",
+        sPsicoLi1: "Clinical and health psychology",
+        sPsicoLi2: "School and educational psychology",
+        sPsicoLi3: "Emotional support, focus, and regulation",
+        sAcadTitle: "Academic Mentorship & Theses",
+        sAcadLi1: "Methodological guidance for theses and dissertations",
+        sAcadLi2: "Academic structure and defense preparation",
+        sAcadLi3: "Rigorous academic guidance",
+        sEscolarTitle: "School Support & Tutoring",
+        sEscolarLi1: "Ongoing school support and reinforcement",
+        sEscolarLi2: "Study habits and task organization",
+        sEscolarLi3: "Exam and assessment preparation",
+        sLinguasTitle: "Languages, Translation & Human Review",
+        sLinguasLi1: "Multilingual translation and writing (PT, FR, CV, EN, ES)",
+        sLinguasLi2: "Thorough human review of texts and documents",
+        sLinguasLi3: "2-page minimum or +35% for technical texts",
+        sIntegracaoTitle: "Socio-Professional Integration",
+        sIntegracaoLi1: "Career adaptation, CV, and interview prep",
+        sIntegracaoLi2: "Job market integration and international mobility",
+        sIntegracaoLi3: "Actionable career positioning plan",
+        sDigitalTitle: "Digital Engineering, Web, Automation & AI Agents",
+        sDigitalLi1: "High-converting websites and digital architecture",
+        sDigitalLi2: "n8n automation, WhatsApp, CRM, and APIs",
+        sDigitalLi3: "Smart AI agents (setup + maintenance)",
         cardBtn: "Select Service →",
+        trBadge: "🎧 Audio To PDF & Word (.DOCX) • Payment Before Download",
+        trTitle: "Professional Transcription With PDF and Word Delivery",
+        trLead: "Preview the live sample first without spending AI tokens. PDF and Word downloads unlock only after payment confirmation.",
+        demoKicker: "Live Sample Ready (\"Wow Factor!\")",
+        demoTitle: "Sample: Academic Interview & Executive Call (00:45)",
+        demoSub: "See structured topics, clean PDF layout, and editable Word (.docx) formatting.",
+        btnPreviewPdf: "📄 Preview PDF",
+        btnPreviewDocx: "📝 Preview Word (.docx)",
+        lblTrPack: "Select Minute Package *",
+        lblHumanReview: "Specialized Human Review (Add-on)",
+        revOptNone: "No human review (PDF + Word formatting only)",
+        lblAudioQual: "Audio Condition",
+        qualNormal: "Clear audio / distinct voice (Standard rate)",
+        qualNoisy: "Background noise / multiple speakers (+30%)",
+        lblTrTotal: "Transcription Package Total:",
+        payTitle: "1. Complete Payment Before Unlocking Download (PDF + Word)",
+        payDesc: "To prevent abuse and guarantee reliable delivery, PDF and Word files are unlocked after payment confirmation.",
+        confirmPayLabel: "I confirm I completed payment via the Stripe link or bank transfer and entered the reference to unlock PDF and Word files.",
+        lblPayRef: "Payment Reference / Receipt *",
+        lblAudioFile: "Audio File (MP3, WAV, M4A, OGG)",
+        lockedMsg: "🔒 Download locked: enter payment reference and check confirmation above.",
+        unlockedMsg: "🔓 Payment confirmed! You can now download PDF and Word (.docx) files.",
         teamKicker: "Leadership & Expertise",
         teamTitle: "The Multidisciplinary Duo",
-        teamLead: "Choose the ideal specialist directly for your goal.",
-        hcRole: "Human Sciences, Languages & Academia",
-        hcBio: "Specialist in Psychology, Multilingual Communication, and rigorous Academic Mentorship. Humanized and confidential care.",
+        teamLead: "Smart routing by specialty for fast, structured follow-up.",
+        fmRole: "Digital Engineering, AI, Tutoring, Languages & Integration",
+        fmBio: "Specialist in Digital Engineering, Web, Automation & AI Agents, School Support, Languages, Human Review, and Socio-Professional Integration. Email: cvboypro@gmail.com.",
+        fmLoc: "📍 France / Cape Verde / Global Remote",
+        hcRole: "Academic Mentorship, Psychology, Languages, Integration & AI",
+        hcBio: "Specialist in Academic Mentorship / Theses, Clinical & Health Psychology, School & Educational Psychology, Languages, Socio-Professional Integration, Digital Engineering, Automation, AI Agents, and Human Review. Email: pintoc98@gmail.com.",
         hcLoc: "📍 Cape Verde / Global Remote",
-        fmRole: "Digital Engineering, Automation & AI",
-        fmBio: "Architect of Digital Systems, High-Converting Websites, and Smart Automations for businesses and professionals.",
-        fmLoc: "📍 France / Global Remote",
         directWa: "Direct WhatsApp ↗",
-        flowKicker: "Process Engineering",
-        flowTitle: "How Our Digital Workflow Operates",
-        f1Title: "Triage & Simulation",
-        f1Desc: "Select the area, volume of pages/sessions, and preferred consultant below.",
-        f2Title: "Automated Registration",
-        f2Desc: "Our system securely logs your file and alerts the team immediately.",
-        f3Title: "WhatsApp Direct",
-        f3Desc: "You are redirected straight to the chosen consultant's WhatsApp with your brief ready.",
-        f4Title: "Google Meet Session",
-        f4Desc: "High-quality remote sessions with an exclusive link and continuous follow-up.",
-        simBadge: "⚡ Instant Triage & Quote",
-        simTitle: "Configure Your Consultation",
-        simLead: "Fill in the details below. Your request is automatically logged and opens the selected consultant's WhatsApp.",
+        simBadge: "⚡ Automated Triage + n8n Webhook",
+        simTitle: "Configure Your Consultation or Project",
+        simLead: "Your request goes to the webhook, logs in Google Sheets, sends email confirmation, and opens the right consultant on WhatsApp.",
         lblService: "Desired Area / Service *",
-        optPsico: "Psychology & Individual Support (40€ / session)",
-        optLinguas: "Languages, Writing & Translation (20€ / page)",
-        optAcad: "Mentorship & Theses / Dissertations (45€ / session)",
-        optDigital: "Digital Engineering, Automation & Web (From 150€)",
         lblConsultant: "Preferred Consultant *",
-        lblQtySessions: "Number of Sessions (50 min):",
-        lblQtyPages: "Number of Pages:",
+        lblQtySessions: "Number of Sessions / Units:",
+        lblQtyPages: "Number of Pages (min. 1):",
         lblEstimate: "Estimated Investment:",
-        lblDigitalScope: "Digital Project Scope:",
-        optDiag: "Free Digital Diagnostic (15 min)",
-        optLanding: "Professional Landing Page / Website (From 150€)",
-        optAuto: "n8n / WhatsApp / CRM Automation (From 200€)",
-        optFull: "Full Web + AI Ecosystem (Custom Quote)",
+        lblDigitalScope: "Digital / AI Project Scope:",
+        optWeb: "Digital Engineering / Web / Sites",
+        optAuto: "n8n / WhatsApp / CRM Automation",
+        optAgent: "AI Agents & Smart Workflows (+ Maintenance)",
+        optFull: "Full Web + AI Agents Ecosystem (Custom Quote)",
+        customQuote: "Custom Quote",
         lblName: "Your Full Name *",
         lblWhatsapp: "Your WhatsApp (with country code) *",
         lblEmail: "Your E-mail *",
@@ -396,99 +594,130 @@ const i18n = {
         privacyLink: "Privacy Policy (GDPR)",
         termsLink: "Terms of Service",
         btnSubmit: "Log Request & Open Consultant WhatsApp",
+        btnSending: "Logging request...",
         faqKicker: "Common Questions",
         faqTitle: "Frequently Asked Questions",
-        q1: "Are Psychology and Mentorship sessions 100% confidential?",
-        a1: "Yes, absolutely. We strictly adhere to professional ethics codes and GDPR regulations. All sessions take place via encrypted Google Meet links.",
-        q2: "How does per-page pricing work for Languages and Translation?",
-        a2: "The reference rate is 20€ per standard page (approx. 250-300 words). After submitting your request, we review the document and confirm the exact delivery timeline.",
-        q3: "What kind of systems and automations do you build in the Digital pillar?",
-        a3: "We build high-converting websites, digital stores, WhatsApp integrations, n8n workflow automations, Google Sheets/CRM pipelines, and AI assistants.",
+        q1: "How does Geopricing (CVE / EUR / USD) work?",
+        a1: "The platform automatically detects your region (Cape Verde in CVE, Europe in EUR, or International in USD) and lets you switch manually at the top anytime.",
+        q2: "How does paid audio-to-PDF/Word transcription work?",
+        a2: "Preview the sample with zero token cost, choose your minute pack (and optional human review), pay via Stripe or bank transfer, then download PDF and Word (.docx).",
+        q3: "Who handles each specialty at GlobalMind Consulting?",
+        a3: "Florivindo Monteiro handles School Support, Languages, Socio-Professional Integration, Digital Engineering / AI / Web, and Automation & AI Agents. Doutora Hirondina da Conceição Pinto Évora handles Academic Mentorship / Theses, Psychology (Clinical & Health / School & Educational), Languages, Socio-Professional Integration, Digital Engineering / Automation, AI Agents, and Human Review.",
         q4: "What payment methods are accepted?",
-        a4: "We accept European bank transfers (SEPA), PayPal, and international payments arranged directly during WhatsApp confirmation.",
-        footerDesc: "Online Multidisciplinary Consulting & Digital Engineering. International service in PT, FR, CV, EN, and ES."
+        a4: "Online checkout via Stripe link, bank transfer/deposit in Cape Verde (Banco Interatlântico), and arrangements confirmed during follow-up.",
+        footerDesc: "Multidisciplinary Consulting, Digital Engineering, AI Agents & PDF/Word Transcription. Contacts: cvboypro@gmail.com and pintoc98@gmail.com.",
+        srvPsico: "Clinical, Health, School & Educational Psychology",
+        srvAcad: "Academic Mentorship & Theses",
+        srvEscolar: "School Support & Tutoring",
+        srvLinguas: "Languages, Translation & Human Review",
+        srvIntegracao: "Socio-Professional Integration",
+        srvDigital: "Digital Engineering, Web, Automation & AI Agents",
+        unitSession: "session",
+        unitPage: "page",
+        pack15Label: "Express (up to 15 min)",
+        pack60Label: "Academic / Meeting (up to 60 min)",
+        pack180Label: "Research Pack (up to 180 min)",
+        rev15Label: "+ Human Review (15 min)",
+        rev30Label: "+ Human Review (30 min)"
     },
     es: {
         topBanner: "🌐 Consultoría Internacional 100% Remota y Automatizada • PT · FR · CV · EN · ES",
         brandSub: "Consultoría y Sistemas Digitales",
         navServices: "Servicios",
+        navTranscript: "Transcripción PDF/Word",
         navTeam: "Consultores",
         navSimulator: "Simulador y Cita",
         navFaq: "FAQ",
-        heroBadge: "✦ Excelencia Humana e Ingeniería Digital",
-        heroTitle: "Claridad Mental, Rigor Académico y Sistemas Digitales de Alto Rendimiento",
-        heroSubtitle: "Un enfoque holístico que une Psicología, Comunicación Multilingüe, Mentoría Científica y Automatización con IA — sin fronteras.",
+        heroBadge: "✦ Excelencia Humana, Automatización e Ingeniería Digital",
+        heroTitle: "Claridad Estratégica, Rigor Académico y Sistemas Digitales de Alto Rendimiento",
+        heroSubtitle: "Consultoría especializada, apoyo escolar y de idiomas, integración socio-profesional, agentes de IA y transcripción de pago en PDF y Word — adaptada a su mercado.",
         heroBtnPrimary: "Simular Presupuesto y Agendar",
-        heroBtnSecondary: "Explorar Soluciones",
+        heroBtnTranscript: "Transcripción Audio (PDF + Word)",
         stat1Num: "5 Idiomas",
-        metric1: "Alcance Global",
-        stat2Num: "100% Remoto",
-        metric2: "Confidencial y Flexible",
-        stat3Num: "2 Especialistas",
-        metric3: "Ciencia Humana + Tecnología",
-        servicesKicker: "Arquitectura Multidisciplinar",
-        servicesTitle: "Soluciones a Medida para Personas y Empresas",
-        servicesLead: "Total transparencia de honorarios y acompañamiento personalizado en cada etapa.",
+        metric1: "PT · FR · CV · EN · ES",
+        stat2Num: "CVE · EUR · USD",
+        metric2: "Geopricing Inteligente",
+        stat3Num: "PDF + Word",
+        metric3: "Transcripción + Revisión Humana",
+        servicesKicker: "Arquitectura de Servicios",
+        servicesTitle: "Soluciones Rentables y Rigurosas Para Cada Mercado",
+        servicesLead: "Precios ajustados automáticamente a la región seleccionada para proteger márgenes y calidad.",
         perSession: "/ sesión 50 min",
-        perPage: "/ página",
-        perSessionSpec: "/ sesión especializada",
-        from150: "Desde 150 €",
+        perPage: "/ pág. (~250 pal.)",
+        fromPrefix: "Desde",
         perProject: "/ proyecto",
-        newBadge: "Nuevo Pilar Tech",
-        s1Title: "Psicología y Desarrollo",
-        s1Li1: "Apoyo conductual y gestión de ansiedad",
-        s1Li2: "Orientación y transición profesional",
-        s1Li3: "Resolución de bloqueos personales y enfoque",
-        s2Title: "Idiomas y Comunicación",
-        s2Li1: "Redacción y revisión profesional en 5 idiomas",
-        s2Li2: "Traducción técnica y preparación de entrevistas",
-        s2Li3: "Comunicación intercultural internacional",
-        s3Title: "Desarrollo Académico",
-        s3Li1: "Acompañamiento metodológico riguroso",
-        s3Li2: "Orientación para tesis, TFG y artículos",
-        s3Li3: "Estrategias de organización y tiempo",
-        s4Title: "Ingeniería Digital, IA y Web",
-        s4Li1: "Sitios web de alta conversión y sistemas digitales",
-        s4Li2: "Automatización de flujos (n8n, WhatsApp, CRM)",
-        s4Li3: "Diagnóstico digital e integración con IA",
+        techBadge: "Alto Rendimiento",
+        sPsicoTitle: "Psicología Clínica, Salud, Escolar y Educacional",
+        sPsicoLi1: "Psicología clínica y de la salud",
+        sPsicoLi2: "Psicología escolar y educacional",
+        sPsicoLi3: "Apoyo emocional, enfoque y regulación",
+        sAcadTitle: "Mentoría Académica y Tesis",
+        sAcadLi1: "Orientación metodológica de tesis y TFC",
+        sAcadLi2: "Estructura científica y defensa académica",
+        sAcadLi3: "Acompañamiento académico riguroso",
+        sEscolarTitle: "Apoyo Escolar y Clases",
+        sEscolarLi1: "Seguimiento escolar y refuerzo",
+        sEscolarLi2: "Métodos de estudio y organización",
+        sEscolarLi3: "Preparación para exámenes",
+        sLinguasTitle: "Idiomas, Traducción y Revisión Humana",
+        sLinguasLi1: "Traducción y redacción multilingüe (PT, FR, CV, EN, ES)",
+        sLinguasLi2: "Revisión humana rigurosa de documentos",
+        sLinguasLi3: "Mínimo 2 páginas o +35% en textos técnicos",
+        sIntegracaoTitle: "Integración Socio-Profesional",
+        sIntegracaoLi1: "Adaptación profesional, CV y entrevistas",
+        sIntegracaoLi2: "Inserción laboral y movilidad internacional",
+        sIntegracaoLi3: "Plan práctico de posicionamiento laboral",
+        sDigitalTitle: "Ingeniería Digital, Web, Automatización y Agentes IA",
+        sDigitalLi1: "Sitios web de alta conversión y arquitectura digital",
+        sDigitalLi2: "Automatización n8n, WhatsApp, CRM y APIs",
+        sDigitalLi3: "Agentes de IA inteligentes (setup + mantenimiento)",
         cardBtn: "Seleccionar Servicio →",
+        trBadge: "🎧 Audio A PDF y Word (.DOCX) • Pago Antes de Descargar",
+        trTitle: "Transcripción Profesional Con Entrega en PDF y Word",
+        trLead: "Pruebe primero la muestra real sin gastar tokens de IA. La descarga de PDF y Word se habilita tras confirmar el pago.",
+        demoKicker: "Muestra Real Lista (\"¡Efecto Wow!\")",
+        demoTitle: "Muestra: Entrevista Académica y Reunión Ejecutiva (00:45)",
+        demoSub: "Vea la estructura por temas, diseño PDF limpio y formato Word (.docx) editable.",
+        btnPreviewPdf: "📄 Ver PDF",
+        btnPreviewDocx: "📝 Ver Word (.docx)",
+        lblTrPack: "Elija el Paquete de Minutos *",
+        lblHumanReview: "Revisión Humana Especializada (Extra)",
+        revOptNone: "Sin revisión humana (Formato PDF + Word)",
+        lblAudioQual: "Condición del Audio",
+        qualNormal: "Audio claro / voz nítida (Tarifa estándar)",
+        qualNoisy: "Ruido de fondo / varios hablantes (+30%)",
+        lblTrTotal: "Total del Paquete de Transcripción:",
+        payTitle: "1. Realice el Pago Antes de Liberar la Descarga (PDF + Word)",
+        payDesc: "Para evitar abusos y asegurar la entrega, los archivos PDF y Word se liberan tras confirmar el pago.",
+        confirmPayLabel: "Confirmo que realicé el pago mediante el enlace Stripe o transferencia bancaria e ingresé la referencia para liberar PDF y Word.",
+        lblPayRef: "Referencia / Comprobante de Pago *",
+        lblAudioFile: "Archivo de Audio (MP3, WAV, M4A, OGG)",
+        lockedMsg: "🔒 Descarga bloqueada: ingrese la referencia de pago y marque la confirmación arriba.",
+        unlockedMsg: "🔓 ¡Pago confirmado! Ya puede descargar los archivos PDF y Word (.docx).",
         teamKicker: "Liderazgo y Especialización",
         teamTitle: "El Dúo Multidisciplinar",
-        teamLead: "Elija directamente al especialista ideal para su objetivo.",
-        hcRole: "Ciencias Humanas, Idiomas y Academia",
-        hcBio: "Especialista en Psicología, Comunicación Multilingüe y Orientación Académica rigurosa. Atención humana y confidencial.",
+        teamLead: "Enrutamiento inteligente por especialidad para respuesta rápida y rigurosa.",
+        fmRole: "Ingeniería Digital, IA, Apoyo Escolar, Idiomas e Integración",
+        fmBio: "Especialista en Ingeniería Digital, Web, Automatización y Agentes IA, Apoyo Escolar, Idiomas, Revisión Humana e Integración Socio-Profesional. Correo: cvboypro@gmail.com.",
+        fmLoc: "📍 Francia / Cabo Verde / Remoto Global",
+        hcRole: "Mentoría Académica, Psicología, Idiomas, Integración e IA",
+        hcBio: "Especialista en Mentoría Académica / Tesis, Psicología Clínica y de la Salud, Psicología Escolar y Educacional, Idiomas, Integración Socio-Profesional, Ingeniería Digital, Automatización, Agentes IA y Revisión Humana. Correo: pintoc98@gmail.com.",
         hcLoc: "📍 Cabo Verde / Remoto Global",
-        fmRole: "Ingeniería Digital, Automatización e IA",
-        fmBio: "Arquitecto de Sistemas Digitales, Sitios Web de Alta Conversión y Automatizaciones Inteligentes para empresas y profesionales.",
-        fmLoc: "📍 Francia / Remoto Global",
         directWa: "WhatsApp Directo ↗",
-        flowKicker: "Ingeniería del Proceso",
-        flowTitle: "Cómo Funciona Nuestro Flujo Digital",
-        f1Title: "Triaje y Simulación",
-        f1Desc: "Seleccione el área, el volumen de páginas/sesiones y el consultor deseado.",
-        f2Title: "Registro Automatizado",
-        f2Desc: "Nuestro sistema registra su solicitud de forma segura y avisa al equipo al instante.",
-        f3Title: "Contacto WhatsApp",
-        f3Desc: "Redirección directa al WhatsApp del consultor elegido con el resumen listo.",
-        f4Title: "Sesión Google Meet",
-        f4Desc: "Atención remota de alta calidad con enlace exclusivo y seguimiento continuo.",
-        simBadge: "⚡ Triaje y Presupuesto Instantáneo",
-        simTitle: "Configure Su Consultoría",
-        simLead: "Complete los datos abajo. Su solicitud se registra automáticamente y abre el WhatsApp del consultor seleccionado.",
+        simBadge: "⚡ Triaje Automatizado + Webhook n8n",
+        simTitle: "Configure Su Consultoría o Proyecto",
+        simLead: "Su solicitud se envía al webhook, se registra en Google Sheets, envía confirmación por correo y abre el WhatsApp del consultor.",
         lblService: "Área / Servicio Deseado *",
-        optPsico: "Psicología y Apoyo Individual (40€ / sesión)",
-        optLinguas: "Idiomas, Redacción y Traducción (20€ / página)",
-        optAcad: "Mentoría y Tesis / Monografías (45€ / sesión)",
-        optDigital: "Ingeniería Digital, Automatización y Web (Desde 150€)",
         lblConsultant: "Consultor Deseado *",
-        lblQtySessions: "Número de Sesiones (50 min):",
-        lblQtyPages: "Número de Páginas:",
+        lblQtySessions: "Número de Sesiones / Unidades:",
+        lblQtyPages: "Número de Páginas (mín. 1):",
         lblEstimate: "Inversión Estimada:",
-        lblDigitalScope: "Modalidad del Proyecto Digital:",
-        optDiag: "Diagnóstico Digital Gratuito (15 min)",
-        optLanding: "Landing Page / Sitio Web Profesional (Desde 150€)",
-        optAuto: "Automatización n8n / WhatsApp / CRM (Desde 200€)",
-        optFull: "Ecosistema Completo Web + IA (A Medida)",
+        lblDigitalScope: "Modalidad del Proyecto Digital / IA:",
+        optWeb: "Ingeniería Digital / Web / Sitios",
+        optAuto: "Automatización n8n / WhatsApp / CRM",
+        optAgent: "Agentes de IA y Flujos Inteligentes (+ Mantenimiento)",
+        optFull: "Ecosistema Completo Web + Agentes IA (A Medida)",
+        customQuote: "A Medida",
         lblName: "Su Nombre Completo *",
         lblWhatsapp: "Su WhatsApp (con prefijo) *",
         lblEmail: "Su Correo Electrónico *",
@@ -497,32 +726,97 @@ const i18n = {
         privacyLink: "Política de Privacidad (RGPD)",
         termsLink: "Términos de Servicio",
         btnSubmit: "Registrar Solicitud y Abrir WhatsApp",
+        btnSending: "Registrando solicitud...",
         faqKicker: "Dudas Frecuentes",
         faqTitle: "Preguntas y Respuestas",
-        q1: "¿Son 100% confidenciales las sesiones de Psicología y Mentoría?",
-        a1: "Sí, absolutamente. Cumplimos estrictamente los códigos de ética profesional y el RGPD. Todas las sesiones se realizan mediante Google Meet privado.",
-        q2: "¿Cómo funciona el cobro por página en Idiomas y Traducción?",
-        a2: "La tarifa de referencia es de 20€ por página estándar (aprox. 250-300 palabras). Tras enviar su solicitud, confirmamos el plazo exacto.",
-        q3: "¿Qué sistemas y automatizaciones desarrollan en el pilar Digital?",
-        a3: "Creamos sitios web de alta conversión, tiendas digitales, integraciones con WhatsApp, automatizaciones n8n, Google Sheets/CRM y asistentes con IA.",
+        q1: "¿Cómo funciona el Geopricing (CVE / EUR / USD)?",
+        a1: "La plataforma detecta automáticamente su región (Cabo Verde en CVE, Europa en EUR o Internacional en USD) y permite cambiar manualmente arriba en cualquier momento.",
+        q2: "¿Cómo funciona la transcripción a PDF y Word con pago previo?",
+        a2: "Pruebe la muestra sin gastar tokens, elija su paquete de minutos (con revisión humana opcional), pague por Stripe o transferencia y descargue PDF y Word (.docx).",
+        q3: "¿Quién atiende cada especialidad en GlobalMind Consulting?",
+        a3: "Florivindo Monteiro atiende Apoyo Escolar, Idiomas, Integración Socio-Profesional, Ingeniería Digital / IA / Web y Automatización y Agentes IA. La Doutora Hirondina da Conceição Pinto Évora atiende Mentoría Académica / Tesis, Psicología (Clínica y Salud / Escolar y Educacional), Idiomas, Integración Socio-Profesional, Ingeniería Digital / Automatización, Agentes IA y Revisión Humana.",
         q4: "¿Qué métodos de pago aceptan?",
-        a4: "Transferencia bancaria europea (SEPA), PayPal y pagos internacionales acordados directamente en la confirmación por WhatsApp.",
-        footerDesc: "Consultoría Multidisciplinar Online e Ingeniería Digital. Atención internacional en PT, FR, CV, EN y ES."
+        a4: "Pago en línea mediante enlace Stripe, transferencia/depósito en Cabo Verde (Banco Interatlântico) y acuerdos confirmados durante el seguimiento.",
+        footerDesc: "Consultoría Multidisciplinar, Ingeniería Digital, Agentes IA y Transcripción PDF/Word. Contactos: cvboypro@gmail.com y pintoc98@gmail.com.",
+        srvPsico: "Psicología Clínica, Salud, Escolar y Educacional",
+        srvAcad: "Mentoría Académica y Tesis",
+        srvEscolar: "Apoyo Escolar y Clases",
+        srvLinguas: "Idiomas, Traducción y Revisión Humana",
+        srvIntegracao: "Integración Socio-Profesional",
+        srvDigital: "Ingeniería Digital, Web, Automatización y Agentes IA",
+        unitSession: "sesión",
+        unitPage: "página",
+        pack15Label: "Express (hasta 15 min)",
+        pack60Label: "Académico / Reunión (hasta 60 min)",
+        pack180Label: "Pack Investigación (hasta 180 min)",
+        rev15Label: "+ Revisión Humana (15 min)",
+        rev30Label: "+ Revisión Humana (30 min)"
     }
 };
+
+function updateAllGeoPrices() {
+    const dict = i18n[currentLang] || i18n.pt;
+    const geo = GEO_PRICING[currentGeo] || GEO_PRICING.eu;
+
+    const pPsico = formatMoney(geo.psicologia);
+    const pAcad = formatMoney(geo.academico);
+    const pEscolar = formatMoney(geo.apoioEscolar);
+    const pLinguas = formatMoney(geo.linguas);
+    const pIntegracao = formatMoney(geo.integracao);
+    const pWeb = formatMoney(geo.digitalWeb);
+    const pAuto = formatMoney(geo.digitalAuto);
+
+    document.getElementById('cardPricePsico').textContent = pPsico;
+    document.getElementById('cardPriceAcad').textContent = pAcad;
+    document.getElementById('cardPriceEscolar').textContent = pEscolar;
+    document.getElementById('cardPriceLinguas').textContent = pLinguas;
+    document.getElementById('cardPriceIntegracao').textContent = pIntegracao;
+    document.getElementById('cardPriceDigital').textContent = `${dict.fromPrefix} ${pWeb}`;
+
+    document.getElementById('optPsicoEl').textContent = `${dict.srvPsico} (${pPsico} / ${dict.unitSession})`;
+    document.getElementById('optAcadEl').textContent = `${dict.srvAcad} (${pAcad} / ${dict.unitSession})`;
+    document.getElementById('optEscolarEl').textContent = `${dict.srvEscolar} (${pEscolar} / ${dict.unitSession})`;
+    document.getElementById('optLinguasEl').textContent = `${dict.srvLinguas} (${pLinguas} / ${dict.unitPage})`;
+    document.getElementById('optIntegracaoEl').textContent = `${dict.srvIntegracao} (${pIntegracao} / ${dict.unitSession})`;
+    document.getElementById('optDigitalEl').textContent = `${dict.srvDigital} (${dict.fromPrefix} ${pWeb})`;
+
+    document.getElementById('optWebEl').textContent = `${dict.optWeb} (${dict.fromPrefix} ${pWeb})`;
+    document.getElementById('optAutoEl').textContent = `${dict.optAuto} (${dict.fromPrefix} ${pAuto})`;
+    document.getElementById('optAgentEl').textContent = `${dict.optAgent} (${dict.fromPrefix} ${pAuto})`;
+    document.getElementById('optFullEl').textContent = dict.optFull;
+
+    document.getElementById('trOpt15').textContent = `${dict.pack15Label} — ${formatMoney(geo.tr15)}`;
+    document.getElementById('trOpt60').textContent = `${dict.pack60Label} — ${formatMoney(geo.tr60)}`;
+    document.getElementById('trOpt180').textContent = `${dict.pack180Label} — ${formatMoney(geo.tr180)}`;
+
+    document.getElementById('revOptNone').textContent = dict.revOptNone;
+    document.getElementById('revOpt15').textContent = `${dict.rev15Label} — +${formatMoney(geo.rev15)}`;
+    document.getElementById('revOpt30').textContent = `${dict.rev30Label} — +${formatMoney(geo.rev30)}`;
+
+    calculateEstimate();
+    updateTranscriptQuote();
+}
+
+function setGeoRegion(geoKey) {
+    if (!GEO_PRICING[geoKey]) return;
+    currentGeo = geoKey;
+    document.getElementById('geoRegionSelect').value = geoKey;
+    updateAllGeoPrices();
+}
 
 function setLanguage(lang, btn) {
     currentLang = lang;
     document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
 
-    const dict = i18n[lang];
+    const dict = i18n[lang] || i18n.pt;
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (dict[key]) el.textContent = dict[key];
     });
 
-    calculateEstimate();
+    updateAllGeoPrices();
+    toggleDownloadUnlock();
 }
 
 function toggleMobileMenu() {
@@ -545,43 +839,137 @@ function calculateEstimate() {
     const qtyRow = document.getElementById('quantityRow');
     const digitalBox = document.getElementById('digitalTierBox');
     const qtyLabel = document.getElementById('quantityLabel');
-    const qty = parseInt(document.getElementById('quantityInput').value) || 1;
-    const dict = i18n[currentLang];
+    const qty = Math.max(1, parseInt(document.getElementById('quantityInput').value) || 1);
+    const dict = i18n[currentLang] || i18n.pt;
+    const geo = GEO_PRICING[currentGeo] || GEO_PRICING.eu;
 
     if (service === 'digital') {
         qtyRow.style.display = 'none';
         digitalBox.style.display = 'block';
         const scope = document.getElementById('digitalScope').value;
         const digitalLabels = {
-            diagnostico: dict.optDiag,
-            landing: "Desde 150 €",
-            automacao: "Desde 200 €",
-            completo: "Sob Consulta / Custom"
+            web: `${dict.fromPrefix} ${formatMoney(geo.digitalWeb)}`,
+            automacao: `${dict.fromPrefix} ${formatMoney(geo.digitalAuto)}`,
+            agentes_ia: `${dict.fromPrefix} ${formatMoney(geo.digitalAuto)}`,
+            completo: dict.customQuote
         };
         document.getElementById('digitalEstimateBox').textContent = digitalLabels[scope];
     } else {
         qtyRow.style.display = 'grid';
         digitalBox.style.display = 'none';
 
-        let unitPrice = 40;
+        let unitPrice = geo.psicologia;
         if (service === 'linguas') {
-            unitPrice = 20;
+            unitPrice = geo.linguas;
             qtyLabel.textContent = dict.lblQtyPages;
         } else if (service === 'academico') {
-            unitPrice = 45;
+            unitPrice = geo.academico;
+            qtyLabel.textContent = dict.lblQtySessions;
+        } else if (service === 'apoio_escolar') {
+            unitPrice = geo.apoioEscolar;
+            qtyLabel.textContent = dict.lblQtySessions;
+        } else if (service === 'integracao') {
+            unitPrice = geo.integracao;
             qtyLabel.textContent = dict.lblQtySessions;
         } else {
-            unitPrice = 40;
+            unitPrice = geo.psicologia;
             qtyLabel.textContent = dict.lblQtySessions;
         }
 
         const total = unitPrice * qty;
-        document.getElementById('estimateBox').textContent = `${total} €`;
+        document.getElementById('estimateBox').textContent = formatMoney(total);
     }
+}
+
+function getTranscriptAmount() {
+    const geo = GEO_PRICING[currentGeo] || GEO_PRICING.eu;
+    const pack = document.getElementById('transcriptPackage').value;
+    const rev = document.getElementById('humanReviewOption').value;
+    const qual = document.getElementById('audioQualityOption').value;
+
+    let base = geo.tr60;
+    if (pack === 'p15') base = geo.tr15;
+    if (pack === 'p180') base = geo.tr180;
+
+    let extraRev = 0;
+    if (rev === 'rev15') extraRev = geo.rev15;
+    if (rev === 'rev30') extraRev = geo.rev30;
+
+    const subtotal = base + extraRev;
+    const noisyMultiplier = qual === 'noisy' ? 1.3 : 1.0;
+    return Math.round(subtotal * noisyMultiplier);
+}
+
+function updateTranscriptQuote() {
+    const total = getTranscriptAmount();
+    document.getElementById('transcriptTotalBox').textContent = formatMoney(total);
+}
+
+function previewSample(formatType) {
+    const titleEl = document.getElementById('sampleDocTitle');
+    const boxEl = document.getElementById('samplePreviewBox');
+    if (formatType === 'docx') {
+        titleEl.textContent = "GLOBALMIND TRANSCRIBER — AMOSTRA PRÉVIA WORD (.DOCX EDITÁVEL)";
+        boxEl.classList.add('docx-mode');
+    } else {
+        titleEl.textContent = "GLOBALMIND TRANSCRIBER — AMOSTRA PRÉVIA DOCUMENTO (.PDF)";
+        boxEl.classList.remove('docx-mode');
+    }
+}
+
+function toggleDownloadUnlock() {
+    const checked = document.getElementById('paymentConfirmedCheck').checked;
+    const refVal = document.getElementById('paymentRefInput').value.trim();
+    const badge = document.getElementById('lockStatusBadge');
+    const btnPdf = document.getElementById('btnDownloadPdf');
+    const btnDocx = document.getElementById('btnDownloadDocx');
+    const dict = i18n[currentLang] || i18n.pt;
+
+    const unlocked = checked && refVal.length >= 3;
+    btnPdf.disabled = !unlocked;
+    btnDocx.disabled = !unlocked;
+
+    if (unlocked) {
+        badge.textContent = dict.unlockedMsg;
+        badge.classList.add('unlocked');
+    } else {
+        badge.textContent = dict.lockedMsg;
+        badge.classList.remove('unlocked');
+    }
+}
+
+function triggerDeliverableDownload(ext) {
+    const refVal = document.getElementById('paymentRefInput').value.trim();
+    const totalStr = document.getElementById('transcriptTotalBox').textContent;
+    const content = [
+        "GLOBALMIND CONSULTING — ENTREGA DE TRANSCRIÇÃO",
+        `Referência de Pagamento: ${refVal}`,
+        `Valor Confirmado: ${totalStr}`,
+        `Data: ${new Date().toLocaleString()}`,
+        "",
+        "Texto Transcrito & Estruturado:",
+        "Este ficheiro representa o entregável gerado após validação de pagamento para o formato ." + ext.toUpperCase() + "."
+    ].join("\n");
+
+    const mime = ext === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `GlobalMind-Transcricao.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
 }
 
 async function handleBookingSubmit(event) {
     event.preventDefault();
+
+    const dict = i18n[currentLang] || i18n.pt;
+    const geo = GEO_PRICING[currentGeo] || GEO_PRICING.eu;
+    const submitBtn = document.getElementById('submitBtn');
+    const submitBtnText = document.getElementById('submitBtnText');
 
     const serviceSelect = document.getElementById('serviceType');
     const serviceKey = serviceSelect.value;
@@ -607,22 +995,33 @@ async function handleBookingSubmit(event) {
     }
 
     const payload = {
+        timestamp: new Date().toISOString(),
+        origem: "GlobalMind Website",
         nome: name,
         whatsapp: clientWa,
         email: email,
         idioma: currentLang,
+        regiaoGeopricing: geo.regionLabel,
+        codigoRegiao: currentGeo.toUpperCase(),
+        moeda: geo.currency,
+        servicoKey: serviceKey,
         servico: serviceText,
         quantidade: quantityInfo,
         valorEstimado: estimatedValue,
         consultor: consultant,
+        stripeLink: STRIPE_TRANSCRIPT_LINK,
         mensagem: message
     };
 
+    submitBtn.disabled = true;
+    submitBtnText.textContent = dict.btnSending;
+
     if (N8N_WEBHOOK_URL && N8N_WEBHOOK_URL.startsWith('http')) {
         try {
-            fetch(N8N_WEBHOOK_URL, {
+            await fetch(N8N_WEBHOOK_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
+                keepalive: true,
                 body: JSON.stringify(payload)
             });
         } catch (err) {
@@ -630,8 +1029,11 @@ async function handleBookingSubmit(event) {
         }
     }
 
-    const targetPhone = CONSULTANTS[consultant] || "2389777678";
-    const waMessage = `Olá ${consultant}! Vim através da GlobalMind Consulting:\n• Nome: ${name}\n• Área: ${serviceText}\n• Volume/Modalidade: ${quantityInfo}\n• Estimativa: ${estimatedValue}\n• Resumo: ${message}`;
+    submitBtn.disabled = false;
+    submitBtnText.textContent = dict.btnSubmit;
+
+    const targetPhone = CONSULTANTS[consultant] || "33751370352";
+    const waMessage = `Olá ${consultant}! Vim através da GlobalMind Consulting:\n• Nome: ${name}\n• Mercado/Moeda: ${geo.regionLabel} (${geo.currency})\n• Serviço: ${serviceText}\n• Volume/Modalidade: ${quantityInfo}\n• Estimativa: ${estimatedValue}\n• Resumo: ${message}`;
 
     window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(waMessage)}`, '_blank');
 }
@@ -656,3 +1058,9 @@ window.onclick = function(event) {
         event.target.style.display = 'none';
     }
 };
+
+document.addEventListener('DOMContentLoaded', () => {
+    const detected = detectInitialGeo();
+    setGeoRegion(detected);
+    toggleDownloadUnlock();
+});
