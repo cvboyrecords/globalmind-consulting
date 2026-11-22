@@ -175,7 +175,7 @@
         </div>
     </section>
 
-    <!-- Secção Especial: Transcrição de Áudio -> PDF + Word (Com Efeito "Uau!" + Pagamento Obrigatório) -->
+    <!-- Secção Especial: Transcrição de Áudio -> PDF + Word -->
     <section class="transcript-section" id="transcricao">
         <div class="transcript-box">
             <div class="sim-header">
@@ -243,7 +243,7 @@
                 </div>
             </div>
 
-            <!-- Meios de Pagamento (Stripe + Banco Interatlântico) -->
+            <!-- Meios de Pagamento (Stripe + Privacidade Bancária Protegida) -->
             <div class="payment-info-box">
                 <h4 data-i18n="payTitle">1. Efetue o Pagamento Antes de Liberar o Download (PDF + Word)</h4>
                 <p data-i18n="payDesc">Para evitar abuso de processamento e garantir prioridade de entrega, os ficheiros em PDF e Word só são libertados após pagamento.</p>
@@ -254,10 +254,9 @@
                         <a href="https://buy.stripe.com/9B65kD7cHd8ycDH5V11Jm0j" target="_blank" rel="noopener noreferrer" class="stripe-pay-btn">Pagar Agora via Stripe ↗</a>
                     </div>
                     <div class="pay-card">
-                        <strong>🏦 Transferência / NIB (Banco Interatlântico)</strong>
-                        <p>Entidade: <strong>Hirondina Conceição Pinto Évora</strong></p>
-                        <p>NIB: <strong>000500000426906810197</strong> (Ag. Mindelo)</p>
-                        <p>Conta CVE: IBAN <strong>CV640005000000624709210197</strong> • SWIFT: <strong>CGDICVCP</strong></p>
+                        <strong>🔒 Transferência Local (Privacidade Protegida)</strong>
+                        <p>Por questões de privacidade e segurança, os dados bancários não ficam expostos publicamente. Solicite-os de forma privada pelo simulador ou WhatsApp após escolher o serviço.</p>
+                        <a href="#simulador" class="stripe-pay-btn">Solicitar em Privado →</a>
                     </div>
                 </div>
             </div>
@@ -267,7 +266,7 @@
                 <div class="privacy-check">
                     <input type="checkbox" id="paymentConfirmedCheck" onchange="toggleDownloadUnlock()">
                     <label for="paymentConfirmedCheck" data-i18n="confirmPayLabel">
-                        Confirmo que realizei o pagamento pelo link Stripe ou transferência bancária e anexo/envio o comprovativo para libertar os ficheiros PDF e Word.
+                        Confirmo que realizei o pagamento pelo link Stripe ou transferência bancária e preenchi a referência para libertar os ficheiros PDF e Word.
                     </label>
                 </div>
 
@@ -381,7 +380,7 @@
                         <select id="digitalScope" onchange="calculateEstimate()">
                             <option value="web" id="optWebEl">Engenharia Digital / Web / Sites (Desde 950 €)</option>
                             <option value="automacao" id="optAutoEl">Automação n8n / WhatsApp / CRM (Desde 1.200 €)</option>
-                            <option value="agentes_ia" id="optAgentEl">Agentes de IA & Fluxos Inteligentes (Desde 1.200 € + Manutenção)</option>
+                            <option value="agentes_ia" id="optAgentEl">Agentes de IA & Fluxos Inteligentes (+ Manutenção)</option>
                             <option value="completo" id="optFullEl">Ecossistema Completo Web + Agentes IA (Sob Consulta)</option>
                         </select>
                     </div>
@@ -468,7 +467,7 @@
                     <span class="faq-icon">+</span>
                 </button>
                 <div class="faq-answer">
-                    <p data-i18n="a4">Aceitamos pagamento online via link Stripe (cartões, Apple Pay, Link e métodos suportados), transferência/depósito bancário em Cabo Verde (Banco Interatlântico) e acordos diretos durante o atendimento.</p>
+                    <p data-i18n="a4">Aceitamos pagamento online via link Stripe (cartões, Apple Pay, Link e métodos suportados), transferência/depósito bancário em Cabo Verde (mediante envio privado dos dados bancários por segurança) e acordos diretos durante o atendimento.</p>
                 </div>
             </div>
         </div>
@@ -498,7 +497,7 @@
             <span class="close-modal" onclick="closeModal('privacyModal')">&times;</span>
             <h3>Política de Privacidade & Segurança (RGPD)</h3>
             <p>A <strong>GlobalMind Consulting</strong> garante confidencialidade e proteção dos dados pessoais recolhidos através desta plataforma.</p>
-            <p><strong>1. Finalidade:</strong> Os dados inseridos destinam-se ao registo do pedido, encaminhamento ao consultor responsável e gestão de serviços/transcrições.</p>
+            <p><strong>1. Finalidade & Proteção Bancária:</strong> Os dados inseridos destinam-se ao registo do pedido, encaminhamento ao consultor responsável e gestão de serviços/transcrições. Coordenadas bancárias não ficam expostas publicamente na página e são fornecidas apenas em canal privado.</p>
             <p><strong>2. Sigilo Profissional:</strong> As sessões de psicologia, mentoria académica, integração sócio-profissional e documentos/áudios são tratados com sigilo.</p>
             <p><strong>3. Direitos do Titular:</strong> Pode solicitar alteração ou eliminação dos seus dados através de <strong>cvboypro@gmail.com</strong> ou <strong>pintoc98@gmail.com</strong>.</p>
         </div>
@@ -510,7 +509,7 @@
             <span class="close-modal" onclick="closeModal('termsModal')">&times;</span>
             <h3>Termos de Serviço</h3>
             <p><strong>Sessões & Agendamentos:</strong> As sessões têm duração padrão de 50 minutos. Reagendamentos devem ser avisados com pelo menos 24 horas de antecedência.</p>
-            <p><strong>Transcrição (PDF + Word) & Pagamento:</strong> O acesso ao download em PDF e Word exige confirmação prévia do pagamento (Stripe ou transferência bancária). A revisão humana e áudios ruidosos seguem as regras de bloco/sobretaxa selecionadas.</p>
+            <p><strong>Transcrição (PDF + Word) & Pagamento:</strong> O acesso ao download em PDF e Word exige confirmação prévia do pagamento (Stripe ou transferência bancária solicitada em privado). A revisão humana e áudios ruidosos seguem as regras de bloco/sobretaxa selecionadas.</p>
         </div>
     </div>
 
